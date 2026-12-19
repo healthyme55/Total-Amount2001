@@ -73,12 +73,13 @@ body.dark .schedule-complete td{background:#203a32}
 .monthly-row{display:flex;justify-content:space-between;gap:10px;color:var(--muted);font-size:10px}
 .monthly-link{flex:1;padding:0;color:var(--purple);text-align:left;border:0;background:transparent;font-size:10px;cursor:pointer}
 .monthly-link:hover{text-decoration:underline}
-.monthly-row strong{color:var(--text);text-align:right}
 .pill{padding:5px 9px;color:#644bd1;background:linear-gradient(120deg,#f0edff,#e8f3ff);border-radius:8px;font-size:12px}
 body.dark .pill{color:#d1c8ff;background:#38314f}
 .control{min-height:39px;padding:8px 10px;color:var(--text);border:1px solid var(--line);border-radius:9px;background:var(--surface);outline:none}
 .search{width:220px}.filter-account{width:170px}.filter-month{width:150px}
 .table-head{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:12px}
+.schedule-filters{justify-content:flex-start;flex-wrap:wrap;margin-bottom:12px}
+.schedule-filters select{min-width:140px}
 .privacy{margin:12px 2px 0;color:var(--muted);font-size:11px}
 .overlay{position:fixed;inset:0;z-index:10;display:none;place-items:center;padding:16px;background:#19182d80;backdrop-filter:blur(5px)}
 .overlay.open{display:grid}
@@ -151,23 +152,34 @@ body.dark .pill{color:#d1c8ff;background:#38314f}
     <div class="section-head">
       <div>
         <h2 class="section-title">ตารางการชำระเงินรายปี</h2>
-        <p class="section-subtitle">ตั้งยอดรายปีและดูยอดจ่ายแยกรายเดือน เชื่อมกับประวัติการจ่าย</p>
+        <p class="section-subtitle">ตั้งยอดรายปี ดูยอดจ่ายรายเดือน และกรองตามปีหรือบัญชี</p>
       </div>
       <button class="primary" id="addScheduleButton" type="button">＋ เพิ่มยอดรายปี</button>
     </div>
-    <div class="panel table-wrap">
-      <table>
-        <thead>
-          <tr>
-            <th>ปี</th><th>บัญชี</th>
-            <th class="amount">ยอดรายปีที่กำหนด</th>
-            <th class="amount">จ่ายแล้วในปีนี้</th>
-            <th class="amount">คงเหลือ</th><th>สถานะ</th><th></th>
-          </tr>
-        </thead>
-        <tbody id="scheduleRows"></tbody>
-      </table>
-      <div class="empty" id="scheduleEmpty">ยังไม่มียอดรายปีที่กำหนด</div>
+    <div class="panel">
+      <div class="filters schedule-filters">
+        <select class="control" id="scheduleYearFilter" aria-label="กรองตามปี">
+          <option value="">ทุกปี</option>
+        </select>
+        <select class="control" id="scheduleAccountFilter" aria-label="กรองตามบัญชี">
+          <option value="">ทุกบัญชี</option>
+        </select>
+        <button class="secondary small" id="clearScheduleFiltersButton" type="button">ล้างตัวกรอง</button>
+      </div>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>ปี</th><th>บัญชี</th>
+              <th class="amount">ยอดรายปีที่กำหนด</th>
+              <th class="amount">จ่ายแล้วในปีนี้</th>
+              <th class="amount">คงเหลือ</th><th>สถานะ</th><th></th>
+            </tr>
+          </thead>
+          <tbody id="scheduleRows"></tbody>
+        </table>
+        <div class="empty" id="scheduleEmpty">ยังไม่มียอดรายปีที่กำหนด</div>
+      </div>
     </div>
   </section>
 
@@ -311,9 +323,7 @@ let editingId=null;
 let toastTimer;
 
 function makeId(){
-  return window.crypto?.randomUUID
-    ?window.crypto.randomUUID()
-    :`${Date.now()}-${Math.random().toString(16).slice(2)}`;
+  return window.crypto?.randomUUID?window.crypto.randomUUID():`${Date.now()}-${Math.random().toString(16).slice(2)}`;
 }
 function today(){
   const d=new Date();
@@ -357,8 +367,7 @@ function closeModal(name){
   if(name==="payment")$("paymentForm").reset();
 }
 function accountPaid(accountId){
-  return payments().filter(p=>p.accountId===accountId)
-    .reduce((sum,p)=>sum+Math.max(0,Number(p.amount)||0),0);
+  return payments().filter(p=>p.accountId===accountId).reduce((sum,p)=>sum+Math.max(0,Number(p.amount)||0),0);
 }
 function accountBalance(account){
   return Math.max(0,(Number(account.initialAmount)||0)-accountPaid(account.id));
@@ -437,7 +446,6 @@ function render(){
   $("heroNote").textContent=list.length
     ?`มี ${list.length} บัญชี · บันทึกการจ่ายแล้ว ${paymentList.length} รายการ`
     :"เพิ่มบัญชีหนี้เพื่อเริ่มต้น";
-
   renderSummary(list);
   renderAccounts(list);
   renderAccountSelects(list);
@@ -469,8 +477,7 @@ function renderSummary(list){
     const metrics=document.createElement("div");
     metrics.className="metrics";
 
-    [["ยอดหนี้ตั้งต้น",money(initial)],["ยอดหนี้คงเหลือ",money(remaining)],
-     ["จ่ายไปแล้ว",money(paid)],["จำนวนครั้งที่จ่าย",`${count} ครั้ง`]]
+    [["ยอดหนี้ตั้งต้น",money(initial)],["ยอดหนี้คงเหลือ",money(remaining)],["จ่ายไปแล้ว",money(paid)],["จำนวนครั้งที่จ่าย",`${count} ครั้ง`]]
     .forEach(([labelText,valueText])=>{
       const item=document.createElement("div");
       item.className="metric";
@@ -534,9 +541,7 @@ function renderAccounts(list){
       if(!confirm(`ลบบัญชี “${account.name}” ใช่ไหม?`))return;
       save(ACCOUNT_KEY,accounts().filter(a=>a.id!==account.id));
       save(SCHEDULE_KEY,schedules().filter(s=>s.accountId!==account.id));
-      if(localStorage.getItem(SCHEDULE_ACCOUNT_KEY)===account.id){
-        localStorage.removeItem(SCHEDULE_ACCOUNT_KEY);
-      }
+      if(localStorage.getItem(SCHEDULE_ACCOUNT_KEY)===account.id)localStorage.removeItem(SCHEDULE_ACCOUNT_KEY);
       render();
       toast("ลบบัญชีแล้ว");
     });
@@ -548,9 +553,7 @@ function renderAccounts(list){
     name.textContent=account.name;
     const caption=document.createElement("p");
     caption.className="account-caption";
-    caption.textContent=account.year
-      ?`ยอดตั้งต้น ${money(initial)} · ปี พ.ศ. ${account.year}`
-      :`ยอดหนี้ตั้งต้น ${money(initial)}`;
+    caption.textContent=account.year?`ยอดตั้งต้น ${money(initial)} · ปี พ.ศ. ${account.year}`:`ยอดหนี้ตั้งต้น ${money(initial)}`;
     const total=document.createElement("p");
     total.className="account-total";
     total.textContent=money(remaining);
@@ -614,7 +617,6 @@ function renderAccountSelects(list){
     option.textContent=account.name;
     scheduleSelect.appendChild(option);
   });
-
   const remembered=localStorage.getItem(SCHEDULE_ACCOUNT_KEY);
   const selected=list.find(a=>a.id===remembered)?.id||list[0]?.id||"";
   if(selected){
@@ -624,20 +626,54 @@ function renderAccountSelects(list){
     localStorage.removeItem(SCHEDULE_ACCOUNT_KEY);
   }
 
-  const filter=$("accountFilter");
-  const oldFilter=filter.value;
-  filter.replaceChildren();
-  const all=document.createElement("option");
-  all.value="";
-  all.textContent="ทุกบัญชี";
-  filter.appendChild(all);
+  const accountFilter=$("accountFilter");
+  const oldAccountFilter=accountFilter.value;
+  accountFilter.replaceChildren();
+  const allPaymentAccounts=document.createElement("option");
+  allPaymentAccounts.value="";
+  allPaymentAccounts.textContent="ทุกบัญชี";
+  accountFilter.appendChild(allPaymentAccounts);
   list.forEach(account=>{
     const option=document.createElement("option");
     option.value=account.id;
     option.textContent=account.name;
-    filter.appendChild(option);
+    accountFilter.appendChild(option);
   });
-  if(list.some(a=>a.id===oldFilter))filter.value=oldFilter;
+  if(list.some(a=>a.id===oldAccountFilter))accountFilter.value=oldAccountFilter;
+
+  const scheduleAccountFilter=$("scheduleAccountFilter");
+  const oldScheduleAccountFilter=scheduleAccountFilter.value;
+  scheduleAccountFilter.replaceChildren();
+  const allScheduleAccounts=document.createElement("option");
+  allScheduleAccounts.value="";
+  allScheduleAccounts.textContent="ทุกบัญชี";
+  scheduleAccountFilter.appendChild(allScheduleAccounts);
+  list.forEach(account=>{
+    const option=document.createElement("option");
+    option.value=account.id;
+    option.textContent=account.name;
+    scheduleAccountFilter.appendChild(option);
+  });
+  if(list.some(a=>a.id===oldScheduleAccountFilter)){
+    scheduleAccountFilter.value=oldScheduleAccountFilter;
+  }
+
+  const yearFilter=$("scheduleYearFilter");
+  const oldYearFilter=yearFilter.value;
+  const years=[...new Set(schedules().map(scheduleYear).filter(Boolean))]
+    .sort((a,b)=>Number(b)-Number(a));
+  yearFilter.replaceChildren();
+  const allYears=document.createElement("option");
+  allYears.value="";
+  allYears.textContent="ทุกปี";
+  yearFilter.appendChild(allYears);
+  years.forEach(year=>{
+    const option=document.createElement("option");
+    option.value=year;
+    option.textContent=yearText(year);
+    yearFilter.appendChild(option);
+  });
+  if(years.includes(oldYearFilter))yearFilter.value=oldYearFilter;
 }
 
 function openAccountForm(account=null){
@@ -697,16 +733,12 @@ function updateScheduleForm(){
   const name=select.options[select.selectedIndex]?.text||"";
   const year=getScheduleYear();
   const buddhistYear=Number($("scheduleYearInput").value);
-
   if(accountId)localStorage.setItem(SCHEDULE_ACCOUNT_KEY,accountId);
-  $("scheduleModalTitle").textContent=name?`กำหนดยอดรายปี: ${name}`:"กำหนดยอดรายปี";
-  $("scheduleYearText").textContent=year
-    ?`ยอดเป้าหมายสำหรับปี พ.ศ. ${buddhistYear}`
-    :"กรุณากรอกปี พ.ศ. ระหว่าง 2400–3000";
 
-  const existing=year?schedules().find(item=>
-    item.accountId===accountId&&scheduleYear(item)===year
-  ):null;
+  $("scheduleModalTitle").textContent=name?`กำหนดยอดรายปี: ${name}`:"กำหนดยอดรายปี";
+  $("scheduleYearText").textContent=year?`ยอดเป้าหมายสำหรับปี พ.ศ. ${buddhistYear}`:"กรุณากรอกปี พ.ศ. ระหว่าง 2400–3000";
+
+  const existing=year?schedules().find(item=>item.accountId===accountId&&scheduleYear(item)===year):null;
   const installments=Array.isArray(existing?.installments)&&existing.installments.length
     ?existing.installments
     :existing?.amount?[existing.amount]:[""];
@@ -722,12 +754,9 @@ function openScheduleForm(accountId=null){
     openAccountForm();
     return;
   }
-
   $("scheduleYearInput").value=String(new Date().getFullYear()+543);
   renderAccountSelects(list);
-  const selected=list.find(a=>a.id===accountId)||
-    list.find(a=>a.id===localStorage.getItem(SCHEDULE_ACCOUNT_KEY))||list[0];
-
+  const selected=list.find(a=>a.id===accountId)||list.find(a=>a.id===localStorage.getItem(SCHEDULE_ACCOUNT_KEY))||list[0];
   $("scheduleAccount").value=selected.id;
   localStorage.setItem(SCHEDULE_ACCOUNT_KEY,selected.id);
   updateScheduleForm();
@@ -751,14 +780,25 @@ function jumpToMonthlyPayments(accountId,yearMonth){
 function renderSchedule(accountList,paymentList){
   const body=$("scheduleRows");
   body.replaceChildren();
-  const list=schedules().sort((a,b)=>Number(scheduleYear(a))-Number(scheduleYear(b)));
+
+  const allSchedules=schedules();
+  const selectedYear=$("scheduleYearFilter").value;
+  const selectedAccount=$("scheduleAccountFilter").value;
+  const list=allSchedules
+    .filter(item=>!selectedYear||scheduleYear(item)===selectedYear)
+    .filter(item=>!selectedAccount||item.accountId===selectedAccount)
+    .sort((a,b)=>Number(scheduleYear(a))-Number(scheduleYear(b)));
+
   $("scheduleEmpty").style.display=list.length?"none":"block";
+  $("scheduleEmpty").textContent=allSchedules.length
+    ?"ไม่พบรายการที่ตรงกับตัวกรอง"
+    :"ยังไม่มียอดรายปีที่กำหนด";
+
   const monthNames=["ม.ค.","ก.พ.","มี.ค.","เม.ย.","พ.ค.","มิ.ย.","ก.ค.","ส.ค.","ก.ย.","ต.ค.","พ.ย.","ธ.ค."];
 
   list.forEach(item=>{
     const year=scheduleYear(item);
-    const installments=Array.isArray(item.installments)&&item.installments.length
-      ?item.installments:[Number(item.amount)||0];
+    const installments=Array.isArray(item.installments)&&item.installments.length?item.installments:[Number(item.amount)||0];
     const target=installments.reduce((sum,n)=>sum+(Number(n)||0),0);
     const totalCents=Math.round(target*100);
     const paid=paymentList
@@ -804,9 +844,9 @@ function renderSchedule(accountList,paymentList){
 
     details.append(summary,monthlyList);
     targetCell.append(targetAmount,details);
-
     addCell(row,money(paid),"amount");
     addCell(row,money(Math.max(0,target-paid)),"amount");
+
     const status=addCell(row,complete?"✓ ชำระครบ":"ยังชำระไม่ครบ");
     if(complete)status.classList.add("status-complete");
 
@@ -946,14 +986,11 @@ $("paymentForm").addEventListener("submit",event=>{
     toast("กรุณาเลือกบัญชี วันที่ และกรอกยอดเงินให้ถูกต้อง");
     return;
   }
-
   const account=accounts().find(a=>a.id===accountId);
   if(!account){toast("ไม่พบบัญชีที่เลือก");return}
   const remaining=accountBalance(account);
 
-  if(amount>remaining&&!confirm(
-    `ยอดที่จ่าย (${money(amount)}) มากกว่ายอดหนี้คงเหลือ (${money(remaining)}) ต้องการบันทึกหรือไม่?`
-  ))return;
+  if(amount>remaining&&!confirm(`ยอดที่จ่าย (${money(amount)}) มากกว่ายอดหนี้คงเหลือ (${money(remaining)}) ต้องการบันทึกหรือไม่?`))return;
 
   const list=payments();
   list.push({id:makeId(),accountId,amount,date,note});
@@ -984,8 +1021,16 @@ $("scheduleInstallmentCount").addEventListener("change",()=>{
   renderInstallmentFields(current);
 });
 $("installmentFields").addEventListener("input",updateScheduleTotal);
-$("cancelAccountButton").addEventListener("click",()=>closeModal("account"));
 
+$("scheduleYearFilter").addEventListener("change",render);
+$("scheduleAccountFilter").addEventListener("change",render);
+$("clearScheduleFiltersButton").addEventListener("click",()=>{
+  $("scheduleYearFilter").value="";
+  $("scheduleAccountFilter").value="";
+  render();
+});
+
+$("cancelAccountButton").addEventListener("click",()=>closeModal("account"));
 $("clearFiltersButton").addEventListener("click",()=>{
   $("accountFilter").value="";
   $("monthFilter").value="";
@@ -1025,10 +1070,7 @@ $("exportButton").addEventListener("click",()=>{
       p.note||""
     ])
   ];
-  const csv="\uFEFF"+rows.map(row=>
-    row.map(value=>`"${String(value).replaceAll('"','""')}"`).join(",")
-  ).join("\r\n");
-
+  const csv="\uFEFF"+rows.map(row=>row.map(value=>`"${String(value).replaceAll('"','""')}"`).join(",")).join("\r\n");
   const url=URL.createObjectURL(new Blob([csv],{type:"text/csv;charset=utf-8"}));
   const link=document.createElement("a");
   link.href=url;
@@ -1042,7 +1084,6 @@ $("themeButton").addEventListener("click",()=>{
   localStorage.setItem(THEME_KEY,dark?"dark":"light");
   $("themeButton").textContent=dark?"☀":"☾";
 });
-
 if(localStorage.getItem(THEME_KEY)==="dark"){
   document.body.classList.add("dark");
   $("themeButton").textContent="☀";
