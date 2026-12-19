@@ -259,8 +259,8 @@ body.dark .pill { color:#d1c8ff; background:#38314f; }
   <section class="section">
     <div class="section-head">
       <div>
-        <h2 class="section-title">ตารางการชำระเงิน</h2>
-        <p class="section-subtitle">เลือกบัญชีที่เพิ่มไว้และกำหนดยอดชำระ</p>
+        <h2 class="section-title">ตารางการชำระเงินรายปี</h2>
+        <p class="section-subtitle">เลือกบัญชีที่เพิ่มไว้และกำหนดยอดชำระต่อปี</p>
       </div>
       <button class="primary" id="addScheduleButton" type="button">＋ เพิ่มยอดชำระ</button>
     </div>
@@ -268,13 +268,13 @@ body.dark .pill { color:#d1c8ff; background:#38314f; }
       <table>
         <thead>
           <tr>
-            <th>เดือน</th><th>บัญชี</th><th class="amount">ยอดที่กำหนด</th>
+            <th>ปี</th><th>บัญชี</th><th class="amount">ยอดที่กำหนด</th>
             <th class="amount">จ่ายแล้ว</th><th class="amount">คงเหลือ</th><th>สถานะ</th><th></th>
           </tr>
         </thead>
         <tbody id="scheduleRows"></tbody>
       </table>
-      <div class="empty" id="scheduleEmpty">ยังไม่มีงวดที่กำหนด</div>
+      <div class="empty" id="scheduleEmpty">ยังไม่มียอดที่กำหนด</div>
     </div>
   </section>
 
@@ -282,7 +282,7 @@ body.dark .pill { color:#d1c8ff; background:#38314f; }
     <div class="section-head">
       <div>
         <h2 class="section-title">ประวัติการจ่าย</h2>
-        <p class="section-subtitle">ยอดที่บันทึกจริงจะอัปเดตสถานะงวดโดยอัตโนมัติ</p>
+        <p class="section-subtitle">รายการจ่ายจริงจะอัปเดตสถานะยอดรายปีโดยอัตโนมัติ</p>
       </div>
       <button class="primary" id="addPaymentButton" type="button">＋ เพิ่มรายการจ่าย</button>
     </div>
@@ -304,10 +304,7 @@ body.dark .pill { color:#d1c8ff; background:#38314f; }
       <div class="table-wrap">
         <table>
           <thead>
-            <tr>
-              <th>วันที่</th><th>บัญชี</th><th>หมายเหตุ</th>
-              <th class="amount">จำนวนเงิน</th><th></th>
-            </tr>
+            <tr><th>วันที่</th><th>บัญชี</th><th>หมายเหตุ</th><th class="amount">จำนวนเงิน</th><th></th></tr>
           </thead>
           <tbody id="paymentRows"></tbody>
         </table>
@@ -347,7 +344,7 @@ body.dark .pill { color:#d1c8ff; background:#38314f; }
 <div class="overlay" id="scheduleOverlay" role="dialog" aria-modal="true">
   <form class="modal" id="scheduleForm">
     <div class="modal-head">
-      <h2 id="scheduleModalTitle">เพิ่มยอดชำระ</h2>
+      <h2 id="scheduleModalTitle">เพิ่มยอดชำระรายปี</h2>
       <button class="close-modal" type="button" data-close="schedule" aria-label="ปิด">×</button>
     </div>
     <div class="field">
@@ -355,9 +352,9 @@ body.dark .pill { color:#d1c8ff; background:#38314f; }
       <select id="scheduleAccount"></select>
     </div>
     <div class="field">
-      <label for="scheduleAmount">ยอดที่ต้องการจ่าย (บาท)</label>
+      <label for="scheduleAmount">ยอดที่ต้องการจ่ายในปีนี้ (บาท)</label>
       <input id="scheduleAmount" type="number" min="0.01" step="0.01">
-      <p class="field-help" id="scheduleMonthText"></p>
+      <p class="field-help" id="scheduleYearText"></p>
     </div>
     <div class="modal-actions">
       <button class="secondary" type="button" data-close="schedule">ยกเลิก</button>
@@ -405,7 +402,7 @@ const THEME_KEY = "debtTrackerTheme";
 const $ = id => document.getElementById(id);
 
 let editingId = null;
-let activeScheduleMonth = null;
+let activeScheduleYear = null;
 let toastTimer;
 
 function makeId() {
@@ -438,7 +435,7 @@ function schedules() { return load(SCHEDULE_KEY); }
 
 function money(value) {
   return new Intl.NumberFormat("th-TH",{
-    style:"currency", currency:"THB", maximumFractionDigits:2
+    style:"currency",currency:"THB",maximumFractionDigits:2
   }).format(Number(value) || 0);
 }
 
@@ -456,11 +453,10 @@ function dateText(value) {
   }).format(new Date(year,month-1,day));
 }
 
-function monthText(value) {
-  if (!value || !/^\d{4}-\d{2}$/.test(value)) return "—";
-  const [year,month] = value.split("-").map(Number);
-  return new Intl.DateTimeFormat("th-TH",{month:"long",year:"numeric"})
-    .format(new Date(year,month-1,1));
+function yearText(year) {
+  if (!year) return "—";
+  return new Intl.DateTimeFormat("th-TH",{year:"numeric"})
+    .format(new Date(Number(year),0,1));
 }
 
 function toast(message) {
@@ -476,7 +472,7 @@ function openModal(name) {
 
 function closeModal(name) {
   $(`${name}Overlay`).classList.remove("open");
-  if (name === "account") {
+  if (name==="account") {
     editingId = null;
     $("accountForm").reset();
     $("accountModalTitle").textContent = "เพิ่มบัญชีหนี้";
@@ -494,26 +490,26 @@ function anniversary(start,years) {
 }
 
 function yearsPassed(start,at) {
-  if (at < start) return 0;
+  if (at<start) return 0;
   let years = new Date(at).getUTCFullYear()-new Date(start).getUTCFullYear();
-  while (years > 0 && anniversary(start,years) > at) years--;
-  while (anniversary(start,years+1) <= at) years++;
+  while (years>0 && anniversary(start,years)>at) years--;
+  while (anniversary(start,years+1)<=at) years++;
   return years;
 }
 
 function rateAt(startDate,asOf=today()) {
   const start = dateMs(startDate);
   const at = dateMs(asOf);
-  if (!Number.isFinite(start) || !Number.isFinite(at) || at < start) return 1.5;
+  if (!Number.isFinite(start)||!Number.isFinite(at)||at<start) return 1.5;
   return 1.5+yearsPassed(start,at);
 }
 
 function calculateInterest(principal,from,to,start) {
-  if (principal <= 0 || to <= from) return 0;
+  if (principal<=0||to<=from) return 0;
   let cursor = from;
   let total = 0;
 
-  while (cursor < to) {
+  while (cursor<to) {
     const yearIndex = yearsPassed(start,cursor);
     const segmentEnd = Math.min(to,anniversary(start,yearIndex+1));
     total += principal*((1.5+yearIndex)/100)*((segmentEnd-cursor)/86400000)/365;
@@ -524,13 +520,11 @@ function calculateInterest(principal,from,to,start) {
 
 function calculateDebt(account,records) {
   const initial = Number(account.initialAmount);
-  const start = dateMs(account.debtStartDate || today());
+  const start = dateMs(account.debtStartDate||today());
   const end = dateMs(today());
 
-  if (!Number.isFinite(initial) || initial < 0) {
-    return {principal:0,accrued:0,total:0};
-  }
-  if (!Number.isFinite(start) || !Number.isFinite(end) || end < start) {
+  if (!Number.isFinite(initial)||initial<0) return {principal:0,accrued:0,total:0};
+  if (!Number.isFinite(start)||!Number.isFinite(end)||end<start) {
     return {principal:initial,accrued:0,total:initial};
   }
 
@@ -541,16 +535,16 @@ function calculateDebt(account,records) {
   const sorted = records
     .filter(payment=>{
       const time = dateMs(payment.date);
-      return Number.isFinite(time) && time >= start && time <= end;
+      return Number.isFinite(time)&&time>=start&&time<=end;
     })
-    .sort((a,b)=>(a.date || "").localeCompare(b.date || ""));
+    .sort((a,b)=>(a.date||"").localeCompare(b.date||""));
 
   for (const payment of sorted) {
     const paymentTime = dateMs(payment.date);
     accrued += calculateInterest(principal,cursor,paymentTime,start);
     cursor = paymentTime;
 
-    const amount = Math.max(0,Number(payment.amount) || 0);
+    const amount = Math.max(0,Number(payment.amount)||0);
     const interestPaid = Math.min(amount,accrued);
     accrued -= interestPaid;
     principal = Math.max(0,principal-(amount-interestPaid));
@@ -560,7 +554,7 @@ function calculateDebt(account,records) {
   return {principal,accrued,total:Math.max(0,principal+accrued)};
 }
 
-/* รองรับข้อมูลจากเวอร์ชันก่อน หากรายการเก่าบันทึกชื่อบัญชีแทน accountId */
+/* เก็บข้อมูลเก่าไว้ และเชื่อมรายการเดิมกับบัญชี */
 function migrateOldData() {
   let accountList = accounts();
   const paymentList = payments();
@@ -603,15 +597,33 @@ function migrateOldData() {
   if (accountsChanged) save(ACCOUNT_KEY,accountList);
   if (paymentsChanged) save(PAYMENT_KEY,paymentList);
 
-  const scheduleList = schedules();
-  let schedulesChanged = false;
-  scheduleList.forEach(item=>{
-    if (!item.id) {
-      item.id = makeId();
-      schedulesChanged = true;
+  /* รวมงวดรายเดือนเดิมเป็นยอดรายปีของบัญชีเดียวกัน */
+  const oldSchedules = schedules();
+  const grouped = new Map();
+
+  oldSchedules.forEach(item=>{
+    const year = String(item.year || item.month?.slice(0,4) || "");
+    if (!item.accountId || !year) return;
+
+    const key = `${item.accountId}__${year}`;
+    if (!grouped.has(key)) {
+      grouped.set(key,{
+        id:item.id||makeId(),
+        accountId:item.accountId,
+        year,
+        amount:0
+      });
     }
+    grouped.get(key).amount += Number(item.amount)||0;
   });
-  if (schedulesChanged) save(SCHEDULE_KEY,scheduleList);
+
+  const annualSchedules = [...grouped.values()];
+  const oldSignature = JSON.stringify(oldSchedules);
+  const newSignature = JSON.stringify(annualSchedules);
+
+  if (oldSignature!==newSignature) {
+    save(SCHEDULE_KEY,annualSchedules);
+  }
 }
 
 function addCell(row,text,className="") {
@@ -659,8 +671,9 @@ function renderSummary(accountList,paymentList) {
     const paidThisMonth = records
       .filter(item=>item.date?.startsWith(currentMonth))
       .reduce((sum,item)=>sum+(Number(item.amount)||0),0);
+
     const balance = calculateDebt(account,records);
-    const rate = rateAt(account.debtStartDate || today());
+    const rate = rateAt(account.debtStartDate||today());
     const annualInterest = balance.principal*rate/100;
 
     const card = document.createElement("article");
@@ -701,11 +714,11 @@ function renderSummary(accountList,paymentList) {
 }
 
 function openAccountForm(account=null) {
-  editingId = account?.id || null;
+  editingId = account?.id||null;
   $("accountForm").reset();
-  $("accountName").value = account?.name || "";
-  $("accountInitial").value = account?.initialAmount ?? "";
-  $("accountStart").value = account?.debtStartDate || today();
+  $("accountName").value = account?.name||"";
+  $("accountInitial").value = account?.initialAmount??"";
+  $("accountStart").value = account?.debtStartDate||today();
   $("accountModalTitle").textContent = account ? "แก้ไขบัญชีหนี้" : "เพิ่มบัญชีหนี้";
   $("saveAccountButton").textContent = account ? "บันทึกการแก้ไข" : "เพิ่มบัญชี";
   openModal("account");
@@ -715,7 +728,7 @@ function updateScheduleTitle() {
   const account = accounts().find(item=>item.id===$("scheduleAccount").value);
   $("scheduleModalTitle").textContent = account
     ? `กำหนดยอดชำระ: ${account.name}`
-    : "เพิ่มยอดชำระ";
+    : "เพิ่มยอดชำระรายปี";
 }
 
 function openScheduleForm(accountId=null) {
@@ -727,16 +740,14 @@ function openScheduleForm(accountId=null) {
     return;
   }
 
-  activeScheduleMonth = today().slice(0,7);
+  activeScheduleYear = String(new Date().getFullYear());
   renderSelects(accountList);
 
-  if (accountId) {
-    $("scheduleAccount").value = accountId;
-  }
+  if (accountId) $("scheduleAccount").value = accountId;
 
   updateScheduleTitle();
   $("scheduleAmount").value = "";
-  $("scheduleMonthText").textContent = `งวดเดือน ${monthText(activeScheduleMonth)}`;
+  $("scheduleYearText").textContent = `งวดปี ${yearText(activeScheduleYear)}`;
   openModal("schedule");
 }
 
@@ -755,9 +766,9 @@ function renderAccounts(accountList,paymentList) {
   accountList.forEach((account,index)=>{
     const records = paymentList.filter(item=>item.accountId===account.id);
     const balance = calculateDebt(account,records);
-    const rate = rateAt(account.debtStartDate || today());
-    const initial = Number(account.initialAmount) || 0;
-    const progress = initial > 0
+    const rate = rateAt(account.debtStartDate||today());
+    const initial = Number(account.initialAmount)||0;
+    const progress = initial>0
       ? Math.min(100,Math.max(0,(initial-balance.principal)/initial*100))
       : 0;
 
@@ -791,7 +802,6 @@ function renderAccounts(accountList,paymentList) {
         return;
       }
       if (!confirm(`ลบบัญชี “${account.name}” ใช่ไหม?`)) return;
-
       save(ACCOUNT_KEY,accounts().filter(item=>item.id!==account.id));
       save(SCHEDULE_KEY,schedules().filter(item=>item.accountId!==account.id));
       render();
@@ -842,7 +852,7 @@ function renderAccounts(accountList,paymentList) {
     const scheduleButton = document.createElement("button");
     scheduleButton.className = "secondary small schedule-button";
     scheduleButton.type = "button";
-    scheduleButton.textContent = "＋ เพิ่มยอดชำระ";
+    scheduleButton.textContent = "＋ เพิ่มยอดชำระรายปี";
     scheduleButton.addEventListener("click",()=>openScheduleForm(account.id));
 
     card.append(top,name,caption,total,balanceInfo,interestInfo,progressBar,count,scheduleButton);
@@ -871,9 +881,7 @@ function fillAccountSelect(select,accountList) {
     select.appendChild(option);
   });
 
-  if (accountList.some(account=>account.id===previous)) {
-    select.value = previous;
-  }
+  if (accountList.some(account=>account.id===previous)) select.value = previous;
 }
 
 function renderSelects(accountList) {
@@ -896,38 +904,42 @@ function renderSelects(accountList) {
     filter.appendChild(option);
   });
 
-  if (accountList.some(account=>account.id===previous)) {
-    filter.value = previous;
-  }
+  if (accountList.some(account=>account.id===previous)) filter.value = previous;
+}
+
+function scheduleYear(item) {
+  return String(item.year||item.month?.slice(0,4)||"");
 }
 
 function renderSchedule(accountList,paymentList) {
   const body = $("scheduleRows");
   body.replaceChildren();
 
-  const list = schedules().sort((a,b)=>(a.month || "").localeCompare(b.month || ""));
+  const list = schedules().sort((a,b)=>scheduleYear(a).localeCompare(scheduleYear(b)));
   $("scheduleEmpty").style.display = list.length ? "none" : "block";
 
   list.forEach(item=>{
-    const target = Math.max(0,Number(item.amount) || 0);
+    const year = scheduleYear(item);
+    const target = Math.max(0,Number(item.amount)||0);
+
     const paid = paymentList
       .filter(payment=>
         payment.accountId===item.accountId &&
-        payment.date?.startsWith(item.month)
+        payment.date?.startsWith(year)
       )
-      .reduce((sum,payment)=>sum+Math.max(0,Number(payment.amount) || 0),0);
+      .reduce((sum,payment)=>sum+Math.max(0,Number(payment.amount)||0),0);
 
-    const complete = target > 0 && paid >= target;
+    const complete = target>0 && paid>=target;
     const row = document.createElement("tr");
     if (complete) row.classList.add("schedule-complete");
 
-    addCell(row,monthText(item.month));
-    addCell(row,accountList.find(account=>account.id===item.accountId)?.name || "ไม่พบชื่อบัญชี");
+    addCell(row,yearText(year));
+    addCell(row,accountList.find(account=>account.id===item.accountId)?.name||"ไม่พบชื่อบัญชี");
     addCell(row,money(target),"amount");
     addCell(row,money(paid),"amount");
     addCell(row,money(Math.max(0,target-paid)),"amount");
 
-    const status = addCell(row,complete ? "✓ ชำระครบ" : "ยังชำระไม่ครบ");
+    const status = addCell(row,complete?"✓ ชำระครบ":"ยังชำระไม่ครบ");
     if (complete) status.classList.add("status-complete");
 
     const action = addCell(row,"");
@@ -936,14 +948,14 @@ function renderSchedule(accountList,paymentList) {
     deleteButton.type = "button";
     deleteButton.textContent = "ลบ";
     deleteButton.addEventListener("click",()=>{
-      if (!confirm("ลบงวดนี้ใช่ไหม?")) return;
+      if (!confirm("ลบยอดรายปีนี้ใช่ไหม?")) return;
       save(SCHEDULE_KEY,schedules().filter(entry=>entry.id!==item.id));
       render();
-      toast("ลบงวดแล้ว");
+      toast("ลบยอดแล้ว");
     });
     action.appendChild(deleteButton);
 
-    // เพิ่มแถวลงในตาราง
+    // สำคัญ: เพิ่มแถวลงในตาราง เพื่อให้รายการแสดงผล
     body.appendChild(row);
   });
 }
@@ -954,13 +966,13 @@ function renderPayments(accountList,paymentList) {
   const query = $("searchInput").value.trim().toLowerCase();
 
   const visible = paymentList
-    .filter(item=>!month || item.date?.startsWith(month))
-    .filter(item=>!accountId || item.accountId===accountId)
+    .filter(item=>!month||item.date?.startsWith(month))
+    .filter(item=>!accountId||item.accountId===accountId)
     .filter(item=>{
-      const name = accountList.find(account=>account.id===item.accountId)?.name || "";
-      return !query || `${name} ${item.note || ""}`.toLowerCase().includes(query);
+      const name = accountList.find(account=>account.id===item.accountId)?.name||"";
+      return !query||`${name} ${item.note||""}`.toLowerCase().includes(query);
     })
-    .sort((a,b)=>(b.date || "").localeCompare(a.date || ""));
+    .sort((a,b)=>(b.date||"").localeCompare(a.date||""));
 
   $("resultCount").textContent = `${visible.length} รายการ`;
   $("paymentEmpty").style.display = visible.length ? "none" : "block";
@@ -975,10 +987,10 @@ function renderPayments(accountList,paymentList) {
     const accountCell = addCell(row,"");
     const pill = document.createElement("span");
     pill.className = "pill";
-    pill.textContent = accountList.find(account=>account.id===item.accountId)?.name || "ไม่พบชื่อบัญชี";
+    pill.textContent = accountList.find(account=>account.id===item.accountId)?.name||"ไม่พบชื่อบัญชี";
     accountCell.appendChild(pill);
 
-    addCell(row,item.note || "—");
+    addCell(row,item.note||"—");
     addCell(row,money(item.amount),"amount");
 
     const action = addCell(row,"");
@@ -994,7 +1006,7 @@ function renderPayments(accountList,paymentList) {
     });
     action.appendChild(deleteButton);
 
-    // เพิ่มแถวลงในตาราง
+    // สำคัญ: เพิ่มแถวลงในตาราง เพื่อให้รายการเก่าแสดงผล
     body.appendChild(row);
   });
 }
@@ -1005,16 +1017,15 @@ function saveAccount() {
   const initialAmount = Number(rawAmount);
   const debtStartDate = $("accountStart").value;
 
-  if (!name || rawAmount==="" || !debtStartDate ||
-      !Number.isFinite(initialAmount) || initialAmount<0) {
-    toast("กรุณากรอกชื่อบัญชี เงินต้น และวันที่เริ่มคิดดอกเบี้ยให้ครบ");
+  if (!name||rawAmount===""||!debtStartDate||
+      !Number.isFinite(initialAmount)||initialAmount<0) {
+    toast("กรุณากรอกชื่อบัญชี เงินต้น และวันที่ให้ครบ");
     return;
   }
 
   const list = accounts();
   const duplicate = list.some(item=>
-    item.name.toLowerCase()===name.toLowerCase() &&
-    item.id!==editingId
+    item.name.toLowerCase()===name.toLowerCase()&&item.id!==editingId
   );
 
   if (duplicate) {
@@ -1061,9 +1072,7 @@ document.querySelectorAll("[data-close]").forEach(button=>{
 
 document.querySelectorAll(".overlay").forEach(overlay=>{
   overlay.addEventListener("click",event=>{
-    if (event.target===overlay) {
-      closeModal(overlay.id.replace("Overlay",""));
-    }
+    if (event.target===overlay) closeModal(overlay.id.replace("Overlay",""));
   });
 });
 
@@ -1075,7 +1084,6 @@ document.addEventListener("keydown",event=>{
   }
 });
 
-/* ป้องกัน Enter ในฟอร์มบัญชีทำให้หน้าเว็บโหลดใหม่ */
 $("accountForm").addEventListener("submit",event=>{
   event.preventDefault();
   saveAccount();
@@ -1087,25 +1095,25 @@ $("scheduleForm").addEventListener("submit",event=>{
   const accountId = $("scheduleAccount").value;
   const amount = Number($("scheduleAmount").value);
 
-  if (!accountId || !activeScheduleMonth ||
-      !Number.isFinite(amount) || amount<=0) {
+  if (!accountId||!activeScheduleYear||!Number.isFinite(amount)||amount<=0) {
     toast("เลือกบัญชีและกรอกยอดเงินให้ถูกต้อง");
     return;
   }
 
   const list = schedules();
   const existingIndex = list.findIndex(item=>
-    item.accountId===accountId &&
-    item.month===activeScheduleMonth
+    item.accountId===accountId&&scheduleYear(item)===activeScheduleYear
   );
 
   if (existingIndex>=0) {
+    list[existingIndex].year = activeScheduleYear;
     list[existingIndex].amount = amount;
+    delete list[existingIndex].month;
   } else {
     list.push({
       id:makeId(),
       accountId,
-      month:activeScheduleMonth,
+      year:activeScheduleYear,
       amount
     });
   }
@@ -1113,7 +1121,7 @@ $("scheduleForm").addEventListener("submit",event=>{
   save(SCHEDULE_KEY,list);
   closeModal("schedule");
   render();
-  toast("บันทึกยอดชำระแล้ว");
+  toast("บันทึกยอดชำระรายปีแล้ว");
 });
 
 $("paymentForm").addEventListener("submit",event=>{
@@ -1123,7 +1131,7 @@ $("paymentForm").addEventListener("submit",event=>{
   const amount = Number($("paymentAmount").value);
   const date = $("paymentDate").value;
 
-  if (!accountId || !date || !Number.isFinite(amount) || amount<=0) {
+  if (!accountId||!date||!Number.isFinite(amount)||amount<=0) {
     toast("เลือกบัญชี วันที่ และยอดเงินให้ครบ");
     return;
   }
@@ -1145,7 +1153,7 @@ $("paymentForm").addEventListener("submit",event=>{
 });
 
 ["searchInput","accountFilter","monthFilter"].forEach(id=>{
-  $(id).addEventListener(id==="searchInput" ? "input" : "change",render);
+  $(id).addEventListener(id==="searchInput"?"input":"change",render);
 });
 
 $("exportButton").addEventListener("click",()=>{
@@ -1160,10 +1168,10 @@ $("exportButton").addEventListener("click",()=>{
   const rows = [
     ["วันที่","บัญชี","จำนวนเงิน","หมายเหตุ"],
     ...paymentList.map(item=>[
-      item.date || "",
-      accountList.find(account=>account.id===item.accountId)?.name || "",
+      item.date||"",
+      accountList.find(account=>account.id===item.accountId)?.name||"",
       item.amount,
-      item.note || ""
+      item.note||""
     ])
   ];
 
@@ -1181,8 +1189,8 @@ $("exportButton").addEventListener("click",()=>{
 
 $("themeButton").addEventListener("click",()=>{
   const dark = document.body.classList.toggle("dark");
-  localStorage.setItem(THEME_KEY,dark ? "dark" : "light");
-  $("themeButton").textContent = dark ? "☀" : "☾";
+  localStorage.setItem(THEME_KEY,dark?"dark":"light");
+  $("themeButton").textContent = dark?"☀":"☾";
 });
 
 if (localStorage.getItem(THEME_KEY)==="dark") {
