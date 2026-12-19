@@ -6,31 +6,17 @@
 <title>บันทึกการจ่ายหนี้</title>
 <style>
 :root {
-  --surface:#fff;
-  --surface2:#f8f8fd;
-  --text:#24243a;
-  --muted:#85869d;
-  --line:#ececf4;
-  --purple:#6b5ce7;
-  --purple-soft:#f0eeff;
-  --green:#16866b;
-  --red:#cf5267;
-  --shadow:0 12px 32px rgba(48,43,105,.08);
+  --surface:#fff; --surface2:#f8f8fd; --text:#24243a; --muted:#85869d;
+  --line:#ececf4; --purple:#6b5ce7; --purple-soft:#f0eeff;
+  --green:#16866b; --red:#cf5267; --shadow:0 12px 32px rgba(48,43,105,.08);
 }
 body.dark {
-  --surface:#222232;
-  --surface2:#29293b;
-  --text:#f1f0fa;
-  --muted:#a4a3ba;
-  --line:#38384b;
-  --purple-soft:#34304e;
-  --shadow:0 12px 32px rgba(0,0,0,.2);
+  --surface:#222232; --surface2:#29293b; --text:#f1f0fa; --muted:#a4a3ba;
+  --line:#38384b; --purple-soft:#34304e; --shadow:0 12px 32px rgba(0,0,0,.2);
 }
 * { box-sizing:border-box; }
 body {
-  margin:0;
-  min-height:100vh;
-  color:var(--text);
+  margin:0; min-height:100vh; color:var(--text);
   background:
     radial-gradient(ellipse at 8% 5%,rgba(164,148,255,.22),transparent 40%),
     radial-gradient(ellipse at 95% 18%,rgba(255,173,204,.2),transparent 38%),
@@ -49,41 +35,25 @@ button,input,select { font:inherit; }
 button { cursor:pointer; }
 .app { width:min(1120px,100%); margin:auto; padding:24px 20px 50px; }
 .topbar,.brand,.top-actions,.section-head,.modal-head,.filters {
-  display:flex;
-  align-items:center;
-  justify-content:space-between;
-  gap:12px;
+  display:flex; align-items:center; justify-content:space-between; gap:12px;
 }
 .brand { justify-content:flex-start; }
 .brand-mark {
-  display:grid;
-  place-items:center;
-  width:44px;
-  height:44px;
-  color:#fff;
-  font-size:20px;
-  font-weight:800;
-  border-radius:15px;
+  display:grid; place-items:center; width:44px; height:44px; color:#fff;
+  font-size:20px; font-weight:800; border-radius:15px;
   background:linear-gradient(135deg,#897cf5,#5545d4);
 }
 .brand-name { margin:0; font-weight:800; }
 .brand-caption,.today { margin:3px 0 0; color:var(--muted); font-size:12px; }
 .round-button {
-  width:40px;
-  height:40px;
-  color:var(--text);
-  background:var(--surface);
-  border:1px solid var(--line);
-  border-radius:13px;
+  width:40px; height:40px; color:var(--text); background:var(--surface);
+  border:1px solid var(--line); border-radius:13px;
 }
 .welcome { margin:20px 0 18px; }
 .welcome h1 { margin:0; font-size:clamp(25px,4vw,34px); }
 .welcome p,.section-subtitle { margin:6px 0 0; color:var(--muted); font-size:13px; }
 .hero {
-  padding:26px 30px;
-  margin-bottom:16px;
-  color:#fff;
-  border-radius:24px;
+  padding:26px 30px; margin-bottom:16px; color:#fff; border-radius:24px;
   background:linear-gradient(115deg,#5948d8,#8060e8 48%,#d35f9e);
   box-shadow:0 18px 42px #5b4ccf38;
 }
@@ -94,14 +64,10 @@ button { cursor:pointer; }
 .section-head { margin-bottom:13px; }
 .section-title { margin:0; font-size:19px; }
 .primary,.secondary,.danger {
-  min-height:39px;
-  padding:8px 13px;
-  border-radius:10px;
-  font-weight:700;
+  min-height:39px; padding:8px 13px; border-radius:10px; font-weight:700;
 }
 .primary {
-  color:#fff;
-  border:0;
+  color:#fff; border:0;
   background:linear-gradient(120deg,#705de8,#b34ec2 55%,#df5b91);
   box-shadow:0 6px 14px #705de833;
 }
@@ -109,25 +75,18 @@ button { cursor:pointer; }
 .danger { color:var(--red); border:0; background:#cf52671a; }
 .small { min-height:auto; padding:6px 9px; font-size:12px; }
 .panel,.account-card,.summary-card {
-  border:1px solid var(--line);
-  border-radius:17px;
-  background:var(--surface);
-  box-shadow:var(--shadow);
+  border:1px solid var(--line); border-radius:17px;
+  background:var(--surface); box-shadow:var(--shadow);
 }
 .panel { padding:17px; }
 .summary-grid {
-  display:grid;
-  grid-template-columns:repeat(auto-fit,minmax(260px,1fr));
-  gap:14px;
+  display:grid; grid-template-columns:repeat(auto-fit,minmax(260px,1fr)); gap:14px;
 }
 .summary-card { overflow:hidden; }
 .summary-title {
-  margin:0;
-  padding:13px 16px;
-  color:#fff;
+  margin:0; padding:13px 16px; color:#fff;
   background:linear-gradient(120deg,#705de8,#b34ec2 55%,#df5b91);
-  font-size:16px;
-  overflow-wrap:anywhere;
+  font-size:16px; overflow-wrap:anywhere;
 }
 .summary-card:nth-child(6n+2) .summary-title { background:linear-gradient(120deg,#269b79,#57c9a2); }
 .summary-card:nth-child(6n+3) .summary-title { background:linear-gradient(120deg,#d78928,#f2bd62); }
@@ -135,22 +94,15 @@ button { cursor:pointer; }
 .summary-card:nth-child(6n+5) .summary-title { background:linear-gradient(120deg,#397fc0,#73b8eb); }
 .metrics { display:grid; grid-template-columns:1fr 1fr; gap:9px; padding:12px; }
 .metric {
-  min-width:0;
-  padding:10px;
-  border:1px solid var(--line);
-  border-radius:12px;
-  background:var(--surface2);
+  min-width:0; padding:10px; border:1px solid var(--line);
+  border-radius:12px; background:var(--surface2);
 }
 .metric-label { margin:0; color:var(--muted); font-size:11px; }
 .metric-value { margin:5px 0 0; font-size:14px; font-weight:800; overflow-wrap:anywhere; }
 .account-grid { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:14px; }
 .account-card { position:relative; overflow:hidden; padding:17px; }
 .account-card::before {
-  content:"";
-  position:absolute;
-  inset:0 0 auto;
-  height:5px;
-  background:var(--color);
+  content:""; position:absolute; inset:0 0 auto; height:5px; background:var(--color);
 }
 .account-card:nth-child(6n+1) { --color:#7568ed; }
 .account-card:nth-child(6n+2) { --color:#e05d91; }
@@ -160,22 +112,12 @@ button { cursor:pointer; }
 .account-card:nth-child(6n) { --color:#18a1a6; }
 .account-top { display:flex; justify-content:space-between; }
 .badge {
-  display:grid;
-  place-items:center;
-  width:39px;
-  height:39px;
-  color:var(--color);
-  background:var(--purple-soft);
-  border-radius:13px;
-  font-weight:800;
+  display:grid; place-items:center; width:39px; height:39px;
+  color:var(--color); background:var(--purple-soft); border-radius:13px; font-weight:800;
 }
 .icon-button {
-  width:31px;
-  height:31px;
-  color:var(--muted);
-  border:0;
-  border-radius:9px;
-  background:transparent;
+  width:31px; height:31px; color:var(--muted); border:0;
+  border-radius:9px; background:transparent;
 }
 .icon-button:hover { color:var(--red); background:#cf52671a; }
 .account-name { margin:11px 0 4px; font-size:15px; overflow-wrap:anywhere; }
@@ -183,12 +125,8 @@ button { cursor:pointer; }
 .account-caption { margin:0; }
 .account-total { margin:6px 0; color:var(--color); font-size:22px; font-weight:850; }
 .balance {
-  display:flex;
-  justify-content:space-between;
-  gap:8px;
-  margin-top:10px;
-  color:var(--muted);
-  font-size:11px;
+  display:flex; justify-content:space-between; gap:8px; margin-top:10px;
+  color:var(--muted); font-size:11px;
 }
 .balance strong { color:var(--green); text-align:right; }
 .interest-label { margin-top:8px; line-height:1.5; }
@@ -208,93 +146,51 @@ td.amount { font-weight:800; }
 .status-complete { color:#16866b; font-weight:800; }
 body.dark .schedule-complete td { background:#203a32; }
 .pill {
-  padding:5px 9px;
-  color:#644bd1;
-  background:linear-gradient(120deg,#f0edff,#e8f3ff);
-  border-radius:8px;
-  font-size:12px;
+  padding:5px 9px; color:#644bd1;
+  background:linear-gradient(120deg,#f0edff,#e8f3ff); border-radius:8px; font-size:12px;
 }
 body.dark .pill { color:#d1c8ff; background:#38314f; }
 .control {
-  min-height:39px;
-  padding:8px 10px;
-  color:var(--text);
-  border:1px solid var(--line);
-  border-radius:9px;
-  background:var(--surface);
-  outline:none;
+  min-height:39px; padding:8px 10px; color:var(--text);
+  border:1px solid var(--line); border-radius:9px; background:var(--surface); outline:none;
 }
 .search { width:190px; }
 .filter-account { width:160px; }
 .filter-month { width:145px; }
 .table-head {
-  display:flex;
-  justify-content:space-between;
-  align-items:center;
-  gap:12px;
-  margin-bottom:12px;
+  display:flex; justify-content:space-between; align-items:center;
+  gap:12px; margin-bottom:12px;
 }
 .privacy { margin:12px 2px 0; color:var(--muted); font-size:11px; }
 .overlay {
-  position:fixed;
-  inset:0;
-  z-index:10;
-  display:none;
-  place-items:center;
-  padding:16px;
-  background:#19182d80;
-  backdrop-filter:blur(5px);
+  position:fixed; inset:0; z-index:10; display:none; place-items:center;
+  padding:16px; background:#19182d80; backdrop-filter:blur(5px);
 }
 .overlay.open { display:grid; }
 .modal {
-  width:min(460px,100%);
-  max-height:92vh;
-  overflow:auto;
-  padding:21px;
-  border:1px solid var(--line);
-  border-radius:19px;
-  background:var(--surface);
-  box-shadow:0 25px 80px #0003;
+  width:min(460px,100%); max-height:92vh; overflow:auto; padding:21px;
+  border:1px solid var(--line); border-radius:19px;
+  background:var(--surface); box-shadow:0 25px 80px #0003;
 }
 .modal-head { margin-bottom:16px; }
 .modal-head h2 { margin:0; font-size:19px; }
 .close-modal {
-  width:34px;
-  height:34px;
-  color:var(--muted);
-  background:var(--surface2);
-  border:0;
-  border-radius:10px;
-  font-size:19px;
+  width:34px; height:34px; color:var(--muted); background:var(--surface2);
+  border:0; border-radius:10px; font-size:19px;
 }
 .field { margin-bottom:13px; }
 .field label { display:block; margin-bottom:6px; font-size:13px; font-weight:700; }
 .field input,.field select {
-  width:100%;
-  min-height:43px;
-  padding:9px 11px;
-  color:var(--text);
-  border:1px solid var(--line);
-  border-radius:9px;
-  background:var(--surface);
-  outline:none;
+  width:100%; min-height:43px; padding:9px 11px; color:var(--text);
+  border:1px solid var(--line); border-radius:9px; background:var(--surface); outline:none;
 }
 .field-help { margin:5px 0 0; color:var(--muted); font-size:11px; line-height:1.5; }
 .modal-actions { display:flex; justify-content:flex-end; gap:8px; margin-top:17px; }
 .toast {
-  position:fixed;
-  right:20px;
-  bottom:20px;
-  z-index:20;
-  max-width:calc(100vw - 40px);
-  padding:12px 15px;
-  color:#fff;
-  background:#25243a;
-  border-radius:11px;
-  opacity:0;
-  transform:translateY(10px);
-  pointer-events:none;
-  transition:.2s;
+  position:fixed; right:20px; bottom:20px; z-index:20;
+  max-width:calc(100vw - 40px); padding:12px 15px; color:#fff;
+  background:#25243a; border-radius:11px; opacity:0;
+  transform:translateY(10px); pointer-events:none; transition:.2s;
 }
 .toast.show { opacity:1; transform:translateY(0); }
 @media(max-width:900px) {
@@ -312,7 +208,6 @@ body.dark .pill { color:#d1c8ff; background:#38314f; }
 }
 </style>
 </head>
-
 <body>
 <main class="app">
   <header class="topbar">
@@ -373,13 +268,8 @@ body.dark .pill { color:#d1c8ff; background:#38314f; }
       <table>
         <thead>
           <tr>
-            <th>เดือน</th>
-            <th>บัญชี</th>
-            <th class="amount">ยอดที่กำหนด</th>
-            <th class="amount">จ่ายแล้ว</th>
-            <th class="amount">คงเหลือ</th>
-            <th>สถานะ</th>
-            <th></th>
+            <th>เดือน</th><th>บัญชี</th><th class="amount">ยอดที่กำหนด</th>
+            <th class="amount">จ่ายแล้ว</th><th class="amount">คงเหลือ</th><th>สถานะ</th><th></th>
           </tr>
         </thead>
         <tbody id="scheduleRows"></tbody>
@@ -436,15 +326,15 @@ body.dark .pill { color:#d1c8ff; background:#38314f; }
     </div>
     <div class="field">
       <label for="accountName">ชื่อบัญชี</label>
-      <input id="accountName" maxlength="60" placeholder="เช่น บัตรเครดิตธนาคาร A" required>
+      <input id="accountName" maxlength="60" placeholder="เช่น บัตรเครดิตธนาคาร A">
     </div>
     <div class="field">
       <label for="accountInitial">เงินต้นตั้งต้น (บาท)</label>
-      <input id="accountInitial" type="number" min="0" step="0.01" required>
+      <input id="accountInitial" type="number" min="0" step="0.01">
     </div>
     <div class="field">
       <label for="accountStart">วันที่เริ่มคิดดอกเบี้ย</label>
-      <input id="accountStart" type="date" required>
+      <input id="accountStart" type="date">
     </div>
     <p class="field-help">ปีแรก 1.50% ต่อปี เพิ่มปีละ 1 จุดเปอร์เซ็นต์ ไม่มีเพดาน คำนวณรายวันแบบไม่ทบต้น</p>
     <div class="modal-actions">
@@ -462,11 +352,11 @@ body.dark .pill { color:#d1c8ff; background:#38314f; }
     </div>
     <div class="field">
       <label for="scheduleAccount">เลือกบัญชี</label>
-      <select id="scheduleAccount" required></select>
+      <select id="scheduleAccount"></select>
     </div>
     <div class="field">
       <label for="scheduleAmount">ยอดที่ต้องการจ่าย (บาท)</label>
-      <input id="scheduleAmount" type="number" min="0.01" step="0.01" required>
+      <input id="scheduleAmount" type="number" min="0.01" step="0.01">
       <p class="field-help" id="scheduleMonthText"></p>
     </div>
     <div class="modal-actions">
@@ -484,15 +374,15 @@ body.dark .pill { color:#d1c8ff; background:#38314f; }
     </div>
     <div class="field">
       <label for="paymentAccount">บัญชี</label>
-      <select id="paymentAccount" required></select>
+      <select id="paymentAccount"></select>
     </div>
     <div class="field">
       <label for="paymentAmount">จำนวนเงินที่จ่าย (บาท)</label>
-      <input id="paymentAmount" type="number" min="0.01" step="0.01" required>
+      <input id="paymentAmount" type="number" min="0.01" step="0.01">
     </div>
     <div class="field">
       <label for="paymentDate">วันที่จ่าย</label>
-      <input id="paymentDate" type="date" required>
+      <input id="paymentDate" type="date">
     </div>
     <div class="field">
       <label for="paymentNote">หมายเหตุ (ไม่บังคับ)</label>
@@ -548,9 +438,7 @@ function schedules() { return load(SCHEDULE_KEY); }
 
 function money(value) {
   return new Intl.NumberFormat("th-TH",{
-    style:"currency",
-    currency:"THB",
-    maximumFractionDigits:2
+    style:"currency", currency:"THB", maximumFractionDigits:2
   }).format(Number(value) || 0);
 }
 
@@ -672,6 +560,60 @@ function calculateDebt(account,records) {
   return {principal,accrued,total:Math.max(0,principal+accrued)};
 }
 
+/* รองรับข้อมูลจากเวอร์ชันก่อน หากรายการเก่าบันทึกชื่อบัญชีแทน accountId */
+function migrateOldData() {
+  let accountList = accounts();
+  const paymentList = payments();
+  let accountsChanged = false;
+  let paymentsChanged = false;
+
+  accountList = accountList.map(account=>{
+    if (!account.id) {
+      account.id = makeId();
+      accountsChanged = true;
+    }
+    if (!account.name) {
+      account.name = account.accountName || "บัญชีเดิม";
+      accountsChanged = true;
+    }
+    return account;
+  });
+
+  paymentList.forEach(payment=>{
+    if (payment.accountId && accountList.some(a=>a.id===payment.accountId)) return;
+
+    const oldName = payment.name || payment.accountName || payment.account || "บัญชีเดิม";
+    let account = accountList.find(a=>a.name===oldName);
+
+    if (!account) {
+      account = {
+        id:makeId(),
+        name:oldName,
+        initialAmount:null,
+        debtStartDate:null
+      };
+      accountList.push(account);
+      accountsChanged = true;
+    }
+
+    payment.accountId = account.id;
+    paymentsChanged = true;
+  });
+
+  if (accountsChanged) save(ACCOUNT_KEY,accountList);
+  if (paymentsChanged) save(PAYMENT_KEY,paymentList);
+
+  const scheduleList = schedules();
+  let schedulesChanged = false;
+  scheduleList.forEach(item=>{
+    if (!item.id) {
+      item.id = makeId();
+      schedulesChanged = true;
+    }
+  });
+  if (schedulesChanged) save(SCHEDULE_KEY,scheduleList);
+}
+
 function addCell(row,text,className="") {
   const cell = document.createElement("td");
   cell.textContent = text;
@@ -731,15 +673,13 @@ function renderSummary(accountList,paymentList) {
     const metrics = document.createElement("div");
     metrics.className = "metrics";
 
-    const values = [
+    [
       ["จ่ายในเดือนนี้",money(paidThisMonth)],
       ["ยอดหนี้คงเหลือ",money(balance.total)],
       ["ดอกเบี้ยประมาณ / เดือน",money(annualInterest/12)],
       ["ดอกเบี้ยประมาณ / ปี",money(annualInterest)],
       ["จำนวนครั้งที่จ่าย",`${records.length} ครั้ง`]
-    ];
-
-    values.forEach(([labelText,valueText])=>{
+    ].forEach(([labelText,valueText])=>{
       const item = document.createElement("div");
       item.className = "metric";
 
@@ -771,6 +711,13 @@ function openAccountForm(account=null) {
   openModal("account");
 }
 
+function updateScheduleTitle() {
+  const account = accounts().find(item=>item.id===$("scheduleAccount").value);
+  $("scheduleModalTitle").textContent = account
+    ? `กำหนดยอดชำระ: ${account.name}`
+    : "เพิ่มยอดชำระ";
+}
+
 function openScheduleForm(accountId=null) {
   const accountList = accounts();
 
@@ -785,21 +732,12 @@ function openScheduleForm(accountId=null) {
 
   if (accountId) {
     $("scheduleAccount").value = accountId;
-  } else if (!$("scheduleAccount").value) {
-    $("scheduleAccount").value = accountList[0].id;
   }
 
   updateScheduleTitle();
   $("scheduleAmount").value = "";
   $("scheduleMonthText").textContent = `งวดเดือน ${monthText(activeScheduleMonth)}`;
   openModal("schedule");
-}
-
-function updateScheduleTitle() {
-  const account = accounts().find(item=>item.id===$("scheduleAccount").value);
-  $("scheduleModalTitle").textContent = account
-    ? `กำหนดยอดชำระ: ${account.name}`
-    : "เพิ่มยอดชำระ";
 }
 
 function renderAccounts(accountList,paymentList) {
@@ -853,6 +791,7 @@ function renderAccounts(accountList,paymentList) {
         return;
       }
       if (!confirm(`ลบบัญชี “${account.name}” ใช่ไหม?`)) return;
+
       save(ACCOUNT_KEY,accounts().filter(item=>item.id!==account.id));
       save(SCHEDULE_KEY,schedules().filter(item=>item.accountId!==account.id));
       render();
@@ -892,7 +831,6 @@ function renderAccounts(accountList,paymentList) {
 
     const progressBar = document.createElement("div");
     progressBar.className = "progress";
-
     const progressFill = document.createElement("div");
     progressFill.style.width = `${progress}%`;
     progressBar.appendChild(progressFill);
@@ -907,40 +845,12 @@ function renderAccounts(accountList,paymentList) {
     scheduleButton.textContent = "＋ เพิ่มยอดชำระ";
     scheduleButton.addEventListener("click",()=>openScheduleForm(account.id));
 
-    card.append(
-      top,name,caption,total,balanceInfo,interestInfo,
-      progressBar,count,scheduleButton
-    );
+    card.append(top,name,caption,total,balanceInfo,interestInfo,progressBar,count,scheduleButton);
     grid.appendChild(card);
   });
 }
 
-function renderSelects(accountList) {
-  fillSelect($("scheduleAccount"),accountList,"เลือกบัญชี");
-  fillSelect($("paymentAccount"),accountList,"เลือกบัญชี");
-
-  const filter = $("accountFilter");
-  const previous = filter.value;
-  filter.replaceChildren();
-
-  const allOption = document.createElement("option");
-  allOption.value = "";
-  allOption.textContent = "ทุกบัญชี";
-  filter.appendChild(allOption);
-
-  accountList.forEach(account=>{
-    const option = document.createElement("option");
-    option.value = account.id;
-    option.textContent = account.name;
-    filter.appendChild(option);
-  });
-
-  if (accountList.some(account=>account.id===previous)) {
-    filter.value = previous;
-  }
-}
-
-function fillSelect(select,accountList,emptyLabel) {
+function fillAccountSelect(select,accountList) {
   const previous = select.value;
   select.replaceChildren();
 
@@ -963,8 +873,31 @@ function fillSelect(select,accountList,emptyLabel) {
 
   if (accountList.some(account=>account.id===previous)) {
     select.value = previous;
-  } else if (emptyLabel) {
-    select.value = accountList[0].id;
+  }
+}
+
+function renderSelects(accountList) {
+  fillAccountSelect($("scheduleAccount"),accountList);
+  fillAccountSelect($("paymentAccount"),accountList);
+
+  const filter = $("accountFilter");
+  const previous = filter.value;
+  filter.replaceChildren();
+
+  const allOption = document.createElement("option");
+  allOption.value = "";
+  allOption.textContent = "ทุกบัญชี";
+  filter.appendChild(allOption);
+
+  accountList.forEach(account=>{
+    const option = document.createElement("option");
+    option.value = account.id;
+    option.textContent = account.name;
+    filter.appendChild(option);
+  });
+
+  if (accountList.some(account=>account.id===previous)) {
+    filter.value = previous;
   }
 }
 
@@ -972,17 +905,17 @@ function renderSchedule(accountList,paymentList) {
   const body = $("scheduleRows");
   body.replaceChildren();
 
-  const list = schedules().sort((a,b)=>(a.month||"").localeCompare(b.month||""));
+  const list = schedules().sort((a,b)=>(a.month || "").localeCompare(b.month || ""));
   $("scheduleEmpty").style.display = list.length ? "none" : "block";
 
   list.forEach(item=>{
-    const target = Math.max(0,Number(item.amount)||0);
+    const target = Math.max(0,Number(item.amount) || 0);
     const paid = paymentList
       .filter(payment=>
         payment.accountId===item.accountId &&
         payment.date?.startsWith(item.month)
       )
-      .reduce((sum,payment)=>sum+Math.max(0,Number(payment.amount)||0),0);
+      .reduce((sum,payment)=>sum+Math.max(0,Number(payment.amount) || 0),0);
 
     const complete = target > 0 && paid >= target;
     const row = document.createElement("tr");
@@ -1009,6 +942,9 @@ function renderSchedule(accountList,paymentList) {
       toast("ลบงวดแล้ว");
     });
     action.appendChild(deleteButton);
+
+    // เพิ่มแถวลงในตาราง
+    body.appendChild(row);
   });
 }
 
@@ -1022,9 +958,9 @@ function renderPayments(accountList,paymentList) {
     .filter(item=>!accountId || item.accountId===accountId)
     .filter(item=>{
       const name = accountList.find(account=>account.id===item.accountId)?.name || "";
-      return !query || `${name} ${item.note||""}`.toLowerCase().includes(query);
+      return !query || `${name} ${item.note || ""}`.toLowerCase().includes(query);
     })
-    .sort((a,b)=>(b.date||"").localeCompare(a.date||""));
+    .sort((a,b)=>(b.date || "").localeCompare(a.date || ""));
 
   $("resultCount").textContent = `${visible.length} รายการ`;
   $("paymentEmpty").style.display = visible.length ? "none" : "block";
@@ -1042,7 +978,7 @@ function renderPayments(accountList,paymentList) {
     pill.textContent = accountList.find(account=>account.id===item.accountId)?.name || "ไม่พบชื่อบัญชี";
     accountCell.appendChild(pill);
 
-    addCell(row,item.note||"—");
+    addCell(row,item.note || "—");
     addCell(row,money(item.amount),"amount");
 
     const action = addCell(row,"");
@@ -1057,6 +993,9 @@ function renderPayments(accountList,paymentList) {
       toast("ลบรายการแล้ว");
     });
     action.appendChild(deleteButton);
+
+    // เพิ่มแถวลงในตาราง
+    body.appendChild(row);
   });
 }
 
@@ -1089,12 +1028,7 @@ function saveAccount() {
       : item
     ));
   } else {
-    list.push({
-      id:makeId(),
-      name,
-      initialAmount,
-      debtStartDate
-    });
+    list.push({id:makeId(),name,initialAmount,debtStartDate});
     save(ACCOUNT_KEY,list);
   }
 
@@ -1116,19 +1050,8 @@ $("addPaymentButton").addEventListener("click",()=>{
   openModal("payment");
 });
 
-/* บันทึกบัญชีด้วยการคลิกปุ่มโดยตรง */
 $("saveAccountButton").addEventListener("click",saveAccount);
-
-/* กด Enter ในฟอร์มบัญชีก็ไม่ทำให้หน้าโหลดใหม่ */
-$("accountForm").addEventListener("submit",event=>{
-  event.preventDefault();
-  saveAccount();
-});
-
-/* ปุ่มยกเลิกปิดหน้าต่างบัญชี */
-$("cancelAccountButton").addEventListener("click",()=>{
-  closeModal("account");
-});
+$("cancelAccountButton").addEventListener("click",()=>closeModal("account"));
 
 $("scheduleAccount").addEventListener("change",updateScheduleTitle);
 
@@ -1152,6 +1075,12 @@ document.addEventListener("keydown",event=>{
   }
 });
 
+/* ป้องกัน Enter ในฟอร์มบัญชีทำให้หน้าเว็บโหลดใหม่ */
+$("accountForm").addEventListener("submit",event=>{
+  event.preventDefault();
+  saveAccount();
+});
+
 $("scheduleForm").addEventListener("submit",event=>{
   event.preventDefault();
 
@@ -1170,7 +1099,7 @@ $("scheduleForm").addEventListener("submit",event=>{
     item.month===activeScheduleMonth
   );
 
-  if (existingIndex >= 0) {
+  if (existingIndex>=0) {
     list[existingIndex].amount = amount;
   } else {
     list.push({
@@ -1231,10 +1160,10 @@ $("exportButton").addEventListener("click",()=>{
   const rows = [
     ["วันที่","บัญชี","จำนวนเงิน","หมายเหตุ"],
     ...paymentList.map(item=>[
-      item.date||"",
-      accountList.find(account=>account.id===item.accountId)?.name||"",
+      item.date || "",
+      accountList.find(account=>account.id===item.accountId)?.name || "",
       item.amount,
-      item.note||""
+      item.note || ""
     ])
   ];
 
@@ -1262,12 +1191,10 @@ if (localStorage.getItem(THEME_KEY)==="dark") {
 }
 
 $("todayLabel").textContent = new Intl.DateTimeFormat("th-TH",{
-  weekday:"short",
-  day:"numeric",
-  month:"short",
-  year:"numeric"
+  weekday:"short",day:"numeric",month:"short",year:"numeric"
 }).format(new Date());
 
+migrateOldData();
 render();
 </script>
 </body>
