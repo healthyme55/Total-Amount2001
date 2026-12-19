@@ -5,332 +5,187 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>บันทึกหนี้</title>
 <style>
-:root {
-  --surface:#fff;
-  --surface2:#f8f8fd;
-  --text:#24243a;
-  --muted:#85869d;
-  --line:#ececf4;
-  --purple:#6b5ce7;
-  --purple-soft:#f0eeff;
-  --green:#16866b;
-  --red:#cf5267;
-  --shadow:0 12px 32px rgba(48,43,105,.08);
+:root{
+  --surface:#fff;--surface2:#f8f8fd;--text:#24243a;--muted:#85869d;
+  --line:#ececf4;--purple:#6b5ce7;--purple-soft:#f0eeff;
+  --green:#16866b;--red:#cf5267;--shadow:0 12px 32px rgba(48,43,105,.08)
 }
-body.dark {
-  --surface:#222232;
-  --surface2:#29293b;
-  --text:#f1f0fa;
-  --muted:#a4a3ba;
-  --line:#38384b;
-  --purple-soft:#34304e;
-  --shadow:0 12px 32px rgba(0,0,0,.2);
+body.dark{
+  --surface:#222232;--surface2:#29293b;--text:#f1f0fa;--muted:#a4a3ba;
+  --line:#38384b;--purple-soft:#34304e;--shadow:0 12px 32px rgba(0,0,0,.2)
 }
-* { box-sizing:border-box; }
-body {
-  margin:0;
-  min-height:100vh;
-  color:var(--text);
+*{box-sizing:border-box}
+body{
+  margin:0;min-height:100vh;color:var(--text);
   background:
     radial-gradient(ellipse at 8% 5%,rgba(164,148,255,.22),transparent 40%),
     radial-gradient(ellipse at 95% 18%,rgba(255,173,204,.2),transparent 38%),
     linear-gradient(135deg,#f8f7ff,#f2f6ff 52%,#fff7fb);
-  background-attachment:fixed;
-  font-family:system-ui,-apple-system,"Segoe UI",sans-serif;
+  background-attachment:fixed;font-family:system-ui,-apple-system,"Segoe UI",sans-serif
 }
-body.dark {
+body.dark{
   background:
     radial-gradient(ellipse at 8% 5%,rgba(110,92,200,.2),transparent 40%),
     radial-gradient(ellipse at 95% 18%,rgba(160,75,120,.14),transparent 38%),
     linear-gradient(135deg,#171724,#1b1b2b 52%,#211a27);
-  background-attachment:fixed;
+  background-attachment:fixed
 }
-button,input,select { font:inherit; }
-button { cursor:pointer; }
-.app { width:min(1120px,100%); margin:auto; padding:24px 20px 50px; }
-.topbar,.brand,.top-actions,.section-head,.modal-head,.filters {
-  display:flex;
-  align-items:center;
-  justify-content:space-between;
-  gap:12px;
+button,input,select{font:inherit}
+button{cursor:pointer}
+.app{width:min(1120px,100%);margin:auto;padding:24px 20px 50px}
+.topbar,.brand,.top-actions,.section-head,.modal-head,.filters{
+  display:flex;align-items:center;justify-content:space-between;gap:12px
 }
-.brand { justify-content:flex-start; }
-.brand-mark {
-  display:grid;
-  place-items:center;
-  width:44px;
-  height:44px;
-  color:#fff;
-  font-size:20px;
-  font-weight:800;
-  border-radius:15px;
-  background:linear-gradient(135deg,#897cf5,#5545d4);
+.brand{justify-content:flex-start}
+.brand-mark{
+  display:grid;place-items:center;width:44px;height:44px;color:#fff;
+  font-size:20px;font-weight:800;border-radius:15px;
+  background:linear-gradient(135deg,#897cf5,#5545d4)
 }
-.brand-name { margin:0; font-weight:800; }
-.brand-caption,.today { margin:3px 0 0; color:var(--muted); font-size:12px; }
-.round-button {
-  width:40px;
-  height:40px;
-  color:var(--text);
-  background:var(--surface);
-  border:1px solid var(--line);
-  border-radius:13px;
+.brand-name{margin:0;font-weight:800}
+.brand-caption,.today{margin:3px 0 0;color:var(--muted);font-size:12px}
+.round-button{
+  width:40px;height:40px;color:var(--text);background:var(--surface);
+  border:1px solid var(--line);border-radius:13px
 }
-.welcome { margin:20px 0 18px; }
-.welcome h1 { margin:0; font-size:clamp(25px,4vw,34px); }
-.welcome p,.section-subtitle { margin:6px 0 0; color:var(--muted); font-size:13px; }
-.hero {
-  padding:26px 30px;
-  margin-bottom:16px;
-  color:#fff;
-  border-radius:24px;
+.welcome{margin:20px 0 18px}
+.welcome h1{margin:0;font-size:clamp(25px,4vw,34px)}
+.welcome p,.section-subtitle{margin:6px 0 0;color:var(--muted);font-size:13px}
+.hero{
+  padding:26px 30px;margin-bottom:16px;color:#fff;border-radius:24px;
   background:linear-gradient(115deg,#5948d8,#8060e8 48%,#d35f9e);
-  box-shadow:0 18px 42px #5b4ccf38;
+  box-shadow:0 18px 42px #5b4ccf38
 }
-.hero-label { margin:0 0 6px; color:#ffffffcf; font-size:14px; }
-.hero-total { margin:0; font-size:clamp(36px,7vw,50px); font-weight:850; }
-.hero-note { margin:8px 0 0; color:#ffffffcf; font-size:13px; }
-.section { margin-top:27px; }
-.section-head { margin-bottom:13px; }
-.section-title { margin:0; font-size:19px; }
-.primary,.secondary,.danger {
-  min-height:39px;
-  padding:8px 13px;
-  border-radius:10px;
-  font-weight:700;
+.hero-label{margin:0 0 6px;color:#ffffffcf;font-size:14px}
+.hero-total{margin:0;font-size:clamp(36px,7vw,50px);font-weight:850}
+.hero-note{margin:8px 0 0;color:#ffffffcf;font-size:13px}
+.section{margin-top:27px}
+.section-head{margin-bottom:13px}
+.section-title{margin:0;font-size:19px}
+.primary,.secondary,.danger{
+  min-height:39px;padding:8px 13px;border-radius:10px;font-weight:700
 }
-.primary {
-  color:#fff;
-  border:0;
+.primary{
+  color:#fff;border:0;background:linear-gradient(120deg,#705de8,#b34ec2 55%,#df5b91);
+  box-shadow:0 6px 14px #705de833
+}
+.secondary{color:var(--purple);border:1px solid #dedbff;background:var(--purple-soft)}
+.danger{color:var(--red);border:0;background:#cf52671a}
+.small{min-height:auto;padding:6px 9px;font-size:12px}
+.panel,.account-card,.summary-card{
+  border:1px solid var(--line);border-radius:17px;background:var(--surface);box-shadow:var(--shadow)
+}
+.panel{padding:17px}
+.summary-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:14px}
+.summary-card{overflow:hidden}
+.summary-title{
+  margin:0;padding:13px 16px;color:#fff;
   background:linear-gradient(120deg,#705de8,#b34ec2 55%,#df5b91);
-  box-shadow:0 6px 14px #705de833;
+  font-size:16px;overflow-wrap:anywhere
 }
-.secondary {
-  color:var(--purple);
-  border:1px solid #dedbff;
-  background:var(--purple-soft);
+.summary-card:nth-child(6n+2) .summary-title{background:linear-gradient(120deg,#269b79,#57c9a2)}
+.summary-card:nth-child(6n+3) .summary-title{background:linear-gradient(120deg,#d78928,#f2bd62)}
+.summary-card:nth-child(6n+4) .summary-title{background:linear-gradient(120deg,#ce4f86,#ed8eb2)}
+.summary-card:nth-child(6n+5) .summary-title{background:linear-gradient(120deg,#397fc0,#73b8eb)}
+.metrics{display:grid;grid-template-columns:1fr 1fr;gap:9px;padding:12px}
+.metric{min-width:0;padding:10px;border:1px solid var(--line);border-radius:12px;background:var(--surface2)}
+.metric-label{margin:0;color:var(--muted);font-size:11px}
+.metric-value{margin:5px 0 0;font-size:14px;font-weight:800;overflow-wrap:anywhere}
+.account-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}
+.account-card{position:relative;overflow:hidden;padding:17px}
+.account-card::before{content:"";position:absolute;inset:0 0 auto;height:5px;background:var(--color)}
+.account-card:nth-child(6n+1){--color:#7568ed}
+.account-card:nth-child(6n+2){--color:#e05d91}
+.account-card:nth-child(6n+3){--color:#e39a36}
+.account-card:nth-child(6n+4){--color:#35a783}
+.account-card:nth-child(6n+5){--color:#438ed7}
+.account-card:nth-child(6n){--color:#18a1a6}
+.account-top{display:flex;justify-content:space-between;align-items:center}
+.badge{
+  display:grid;place-items:center;width:39px;height:39px;color:var(--color);
+  background:var(--purple-soft);border-radius:13px;font-weight:800
 }
-.danger { color:var(--red); border:0; background:#cf52671a; }
-.small { min-height:auto; padding:6px 9px; font-size:12px; }
-.panel,.account-card,.summary-card {
-  border:1px solid var(--line);
-  border-radius:17px;
-  background:var(--surface);
-  box-shadow:var(--shadow);
+.icon-button{
+  width:31px;height:31px;color:var(--muted);border:0;border-radius:9px;background:transparent
 }
-.panel { padding:17px; }
-.summary-grid {
-  display:grid;
-  grid-template-columns:repeat(auto-fit,minmax(260px,1fr));
-  gap:14px;
+.icon-button:hover{color:var(--red);background:#cf52671a}
+.account-name{margin:11px 0 4px;font-size:15px;overflow-wrap:anywhere}
+.account-caption,.account-count{color:var(--muted);font-size:11px}
+.account-caption{margin:0}
+.account-total{margin:8px 0;color:var(--color);font-size:22px;font-weight:850}
+.balance{
+  display:flex;justify-content:space-between;gap:8px;margin-top:10px;
+  color:var(--muted);font-size:11px
 }
-.summary-card { overflow:hidden; }
-.summary-title {
-  margin:0;
-  padding:13px 16px;
-  color:#fff;
-  background:linear-gradient(120deg,#705de8,#b34ec2 55%,#df5b91);
-  font-size:16px;
-  overflow-wrap:anywhere;
+.balance strong{color:var(--green);text-align:right}
+.progress{height:7px;margin-top:11px;overflow:hidden;border-radius:99px;background:var(--line)}
+.progress div{height:100%;border-radius:inherit;background:linear-gradient(90deg,#38c99a,#16866b)}
+.account-count{margin-top:8px}
+.schedule-button{margin-top:12px}
+.table-wrap{overflow-x:auto}
+table{width:100%;min-width:650px;border-collapse:collapse}
+th,td{padding:11px 9px;text-align:left;border-bottom:1px solid var(--line)}
+th{color:var(--muted);font-size:12px;font-weight:650}
+td{font-size:13px}
+th.amount,td.amount{text-align:right}
+td.amount{font-weight:800}
+.empty{padding:25px 10px;color:var(--muted);text-align:center;font-size:14px}
+.schedule-complete td{background:#e7f8ef}
+.status-complete{color:#16866b;font-weight:800}
+body.dark .schedule-complete td{background:#203a32}
+.pill{
+  padding:5px 9px;color:#644bd1;background:linear-gradient(120deg,#f0edff,#e8f3ff);
+  border-radius:8px;font-size:12px
 }
-.summary-card:nth-child(6n+2) .summary-title { background:linear-gradient(120deg,#269b79,#57c9a2); }
-.summary-card:nth-child(6n+3) .summary-title { background:linear-gradient(120deg,#d78928,#f2bd62); }
-.summary-card:nth-child(6n+4) .summary-title { background:linear-gradient(120deg,#ce4f86,#ed8eb2); }
-.summary-card:nth-child(6n+5) .summary-title { background:linear-gradient(120deg,#397fc0,#73b8eb); }
-.metrics {
-  display:grid;
-  grid-template-columns:1fr 1fr;
-  gap:9px;
-  padding:12px;
+body.dark .pill{color:#d1c8ff;background:#38314f}
+.control{
+  min-height:39px;padding:8px 10px;color:var(--text);border:1px solid var(--line);
+  border-radius:9px;background:var(--surface);outline:none
 }
-.metric {
-  min-width:0;
-  padding:10px;
-  border:1px solid var(--line);
-  border-radius:12px;
-  background:var(--surface2);
+.search{width:220px}
+.filter-account{width:170px}
+.filter-month{width:150px}
+.table-head{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:12px}
+.privacy{margin:12px 2px 0;color:var(--muted);font-size:11px}
+.overlay{
+  position:fixed;inset:0;z-index:10;display:none;place-items:center;padding:16px;
+  background:#19182d80;backdrop-filter:blur(5px)
 }
-.metric-label { margin:0; color:var(--muted); font-size:11px; }
-.metric-value { margin:5px 0 0; font-size:14px; font-weight:800; overflow-wrap:anywhere; }
-.account-grid {
-  display:grid;
-  grid-template-columns:repeat(3,minmax(0,1fr));
-  gap:14px;
+.overlay.open{display:grid}
+.modal{
+  width:min(460px,100%);max-height:92vh;overflow:auto;padding:21px;
+  border:1px solid var(--line);border-radius:19px;background:var(--surface);
+  box-shadow:0 25px 80px #0003
 }
-.account-card { position:relative; overflow:hidden; padding:17px; }
-.account-card::before {
-  content:"";
-  position:absolute;
-  inset:0 0 auto;
-  height:5px;
-  background:var(--color);
+.modal-head{margin-bottom:16px}
+.modal-head h2{margin:0;font-size:19px}
+.close-modal{
+  width:34px;height:34px;color:var(--muted);background:var(--surface2);
+  border:0;border-radius:10px;font-size:19px
 }
-.account-card:nth-child(6n+1) { --color:#7568ed; }
-.account-card:nth-child(6n+2) { --color:#e05d91; }
-.account-card:nth-child(6n+3) { --color:#e39a36; }
-.account-card:nth-child(6n+4) { --color:#35a783; }
-.account-card:nth-child(6n+5) { --color:#438ed7; }
-.account-card:nth-child(6n) { --color:#18a1a6; }
-.account-top { display:flex; justify-content:space-between; align-items:center; }
-.badge {
-  display:grid;
-  place-items:center;
-  width:39px;
-  height:39px;
-  color:var(--color);
-  background:var(--purple-soft);
-  border-radius:13px;
-  font-weight:800;
+.field{margin-bottom:13px}
+.field label{display:block;margin-bottom:6px;font-size:13px;font-weight:700}
+.field input,.field select{
+  width:100%;min-height:43px;padding:9px 11px;color:var(--text);
+  border:1px solid var(--line);border-radius:9px;background:var(--surface);outline:none
 }
-.icon-button {
-  width:31px;
-  height:31px;
-  color:var(--muted);
-  border:0;
-  border-radius:9px;
-  background:transparent;
+.field-help{margin:5px 0 0;color:var(--muted);font-size:11px;line-height:1.5}
+.modal-actions{display:flex;justify-content:flex-end;gap:8px;margin-top:17px}
+.toast{
+  position:fixed;right:20px;bottom:20px;z-index:20;max-width:calc(100vw - 40px);
+  padding:12px 15px;color:#fff;background:#25243a;border-radius:11px;
+  opacity:0;transform:translateY(10px);pointer-events:none;transition:.2s
 }
-.icon-button:hover { color:var(--red); background:#cf52671a; }
-.account-name { margin:11px 0 4px; font-size:15px; overflow-wrap:anywhere; }
-.account-caption,.account-count { color:var(--muted); font-size:11px; }
-.account-caption { margin:0; }
-.account-total { margin:8px 0; color:var(--color); font-size:22px; font-weight:850; }
-.balance {
-  display:flex;
-  justify-content:space-between;
-  gap:8px;
-  margin-top:10px;
-  color:var(--muted);
-  font-size:11px;
-}
-.balance strong { color:var(--green); text-align:right; }
-.progress {
-  height:7px;
-  margin-top:11px;
-  overflow:hidden;
-  border-radius:99px;
-  background:var(--line);
-}
-.progress div {
-  height:100%;
-  border-radius:inherit;
-  background:linear-gradient(90deg,#38c99a,#16866b);
-}
-.account-count { margin-top:8px; }
-.schedule-button { margin-top:12px; }
-.table-wrap { overflow-x:auto; }
-table { width:100%; min-width:650px; border-collapse:collapse; }
-th,td { padding:11px 9px; text-align:left; border-bottom:1px solid var(--line); }
-th { color:var(--muted); font-size:12px; font-weight:650; }
-td { font-size:13px; }
-th.amount,td.amount { text-align:right; }
-td.amount { font-weight:800; }
-.empty { padding:25px 10px; color:var(--muted); text-align:center; font-size:14px; }
-.schedule-complete td { background:#e7f8ef; }
-.status-complete { color:#16866b; font-weight:800; }
-body.dark .schedule-complete td { background:#203a32; }
-.pill {
-  padding:5px 9px;
-  color:#644bd1;
-  background:linear-gradient(120deg,#f0edff,#e8f3ff);
-  border-radius:8px;
-  font-size:12px;
-}
-body.dark .pill { color:#d1c8ff; background:#38314f; }
-.control {
-  min-height:39px;
-  padding:8px 10px;
-  color:var(--text);
-  border:1px solid var(--line);
-  border-radius:9px;
-  background:var(--surface);
-  outline:none;
-}
-.search { width:220px; }
-.filter-account { width:170px; }
-.filter-month { width:150px; }
-.table-head {
-  display:flex;
-  justify-content:space-between;
-  align-items:center;
-  gap:12px;
-  margin-bottom:12px;
-}
-.privacy { margin:12px 2px 0; color:var(--muted); font-size:11px; }
-.overlay {
-  position:fixed;
-  inset:0;
-  z-index:10;
-  display:none;
-  place-items:center;
-  padding:16px;
-  background:#19182d80;
-  backdrop-filter:blur(5px);
-}
-.overlay.open { display:grid; }
-.modal {
-  width:min(460px,100%);
-  max-height:92vh;
-  overflow:auto;
-  padding:21px;
-  border:1px solid var(--line);
-  border-radius:19px;
-  background:var(--surface);
-  box-shadow:0 25px 80px #0003;
-}
-.modal-head { margin-bottom:16px; }
-.modal-head h2 { margin:0; font-size:19px; }
-.close-modal {
-  width:34px;
-  height:34px;
-  color:var(--muted);
-  background:var(--surface2);
-  border:0;
-  border-radius:10px;
-  font-size:19px;
-}
-.field { margin-bottom:13px; }
-.field label { display:block; margin-bottom:6px; font-size:13px; font-weight:700; }
-.field input,.field select {
-  width:100%;
-  min-height:43px;
-  padding:9px 11px;
-  color:var(--text);
-  border:1px solid var(--line);
-  border-radius:9px;
-  background:var(--surface);
-  outline:none;
-}
-.field-help { margin:5px 0 0; color:var(--muted); font-size:11px; line-height:1.5; }
-.modal-actions { display:flex; justify-content:flex-end; gap:8px; margin-top:17px; }
-.toast {
-  position:fixed;
-  right:20px;
-  bottom:20px;
-  z-index:20;
-  max-width:calc(100vw - 40px);
-  padding:12px 15px;
-  color:#fff;
-  background:#25243a;
-  border-radius:11px;
-  opacity:0;
-  transform:translateY(10px);
-  pointer-events:none;
-  transition:.2s;
-}
-.toast.show { opacity:1; transform:translateY(0); }
-@media(max-width:900px) {
-  .account-grid { grid-template-columns:repeat(2,minmax(0,1fr)); }
-}
-@media(max-width:600px) {
-  .app { padding:17px 13px 35px; }
-  .today { display:none; }
-  .account-grid { grid-template-columns:1fr; }
-  .section-head,.table-head { align-items:flex-start; flex-direction:column; }
-  .filters { width:100%; flex-wrap:wrap; justify-content:flex-start; }
-  .search { width:100%; }
-  .filter-account,.filter-month { flex:1; min-width:0; }
-  .panel { padding:13px 10px; }
+.toast.show{opacity:1;transform:translateY(0)}
+@media(max-width:900px){.account-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:600px){
+  .app{padding:17px 13px 35px}.today{display:none}
+  .account-grid{grid-template-columns:1fr}
+  .section-head,.table-head{align-items:flex-start;flex-direction:column}
+  .filters{width:100%;flex-wrap:wrap;justify-content:flex-start}
+  .search{width:100%}
+  .filter-account,.filter-month{flex:1;min-width:0}
+  .panel{padding:13px 10px}
 }
 </style>
 </head>
@@ -394,13 +249,10 @@ body.dark .pill { color:#d1c8ff; background:#38314f; }
       <table>
         <thead>
           <tr>
-            <th>ปี</th>
-            <th>บัญชี</th>
+            <th>ปี</th><th>บัญชี</th>
             <th class="amount">ยอดรายปีที่กำหนด</th>
             <th class="amount">จ่ายแล้วในปีนี้</th>
-            <th class="amount">คงเหลือ</th>
-            <th>สถานะ</th>
-            <th></th>
+            <th class="amount">คงเหลือ</th><th>สถานะ</th><th></th>
           </tr>
         </thead>
         <tbody id="scheduleRows"></tbody>
@@ -435,13 +287,7 @@ body.dark .pill { color:#d1c8ff; background:#38314f; }
       <div class="table-wrap">
         <table>
           <thead>
-            <tr>
-              <th>วันที่</th>
-              <th>บัญชี</th>
-              <th>หมายเหตุ</th>
-              <th class="amount">จำนวนเงิน</th>
-              <th></th>
-            </tr>
+            <tr><th>วันที่</th><th>บัญชี</th><th>หมายเหตุ</th><th class="amount">จำนวนเงิน</th><th></th></tr>
           </thead>
           <tbody id="paymentRows"></tbody>
         </table>
@@ -545,8 +391,8 @@ function makeId() {
 }
 
 function today() {
-  const date = new Date();
-  return `${date.getFullYear()}-${String(date.getMonth()+1).padStart(2,"0")}-${String(date.getDate()).padStart(2,"0")}`;
+  const d = new Date();
+  return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,"0")}-${String(d.getDate()).padStart(2,"0")}`;
 }
 
 function load(key) {
@@ -579,9 +425,7 @@ function dateText(value) {
   const [year,month,day] = value.split("-").map(Number);
   if (!year||!month||!day) return value;
   return new Intl.DateTimeFormat("th-TH",{
-    day:"numeric",
-    month:"short",
-    year:"numeric"
+    day:"numeric",month:"short",year:"numeric"
   }).format(new Date(year,month-1,day));
 }
 
@@ -611,7 +455,9 @@ function closeModal(name) {
   }
 
   if (name==="payment") $("paymentForm").reset();
-  if (name==="schedule") $("scheduleForm").reset();
+
+  // ไม่รีเซ็ตบัญชีที่เลือกไว้ ให้จำค่าที่เลือกครั้งล่าสุด
+  if (name==="schedule") $("scheduleAmount").value = "";
 }
 
 function accountPaid(accountId) {
@@ -621,8 +467,8 @@ function accountPaid(accountId) {
 }
 
 function accountBalance(account) {
-  const startingDebt = Math.max(0,Number(account.initialAmount)||0);
-  return Math.max(0,startingDebt-accountPaid(account.id));
+  const initial = Math.max(0,Number(account.initialAmount)||0);
+  return Math.max(0,initial-accountPaid(account.id));
 }
 
 function scheduleYear(item) {
@@ -720,8 +566,7 @@ function render() {
   const paymentList = payments();
 
   const totalRemaining = accountList.reduce(
-    (sum,account)=>sum+accountBalance(account),
-    0
+    (sum,account)=>sum+accountBalance(account),0
   );
 
   $("totalDebt").textContent = money(totalRemaining);
@@ -749,9 +594,9 @@ function renderSummary(accountList) {
   }
 
   accountList.forEach(account=>{
-    const startingDebt = Math.max(0,Number(account.initialAmount)||0);
+    const initial = Math.max(0,Number(account.initialAmount)||0);
     const paid = accountPaid(account.id);
-    const remaining = Math.max(0,startingDebt-paid);
+    const remaining = Math.max(0,initial-paid);
     const count = payments().filter(p=>p.accountId===account.id).length;
 
     const card = document.createElement("article");
@@ -765,7 +610,7 @@ function renderSummary(accountList) {
     metrics.className = "metrics";
 
     [
-      ["ยอดหนี้ตั้งต้น",money(startingDebt)],
+      ["ยอดหนี้ตั้งต้น",money(initial)],
       ["ยอดหนี้คงเหลือ",money(remaining)],
       ["จ่ายไปแล้ว",money(paid)],
       ["จำนวนครั้งที่จ่าย",`${count} ครั้ง`]
@@ -803,12 +648,10 @@ function renderAccounts(accountList) {
   }
 
   accountList.forEach((account,index)=>{
-    const startingDebt = Math.max(0,Number(account.initialAmount)||0);
+    const initial = Math.max(0,Number(account.initialAmount)||0);
     const paid = accountPaid(account.id);
-    const remaining = Math.max(0,startingDebt-paid);
-    const progressPercent = startingDebt>0
-      ? Math.min(100,Math.max(0,paid/startingDebt*100))
-      : 0;
+    const remaining = Math.max(0,initial-paid);
+    const percent = initial>0 ? Math.min(100,Math.max(0,paid/initial*100)) : 0;
 
     const card = document.createElement("article");
     card.className = "account-card";
@@ -862,14 +705,14 @@ function renderAccounts(accountList) {
 
     const caption = document.createElement("p");
     caption.className = "account-caption";
-    caption.textContent = `ยอดหนี้ตั้งต้น ${money(startingDebt)}`;
+    caption.textContent = `ยอดหนี้ตั้งต้น ${money(initial)}`;
 
-    const balance = document.createElement("p");
-    balance.className = "account-total";
-    balance.textContent = money(remaining);
+    const total = document.createElement("p");
+    total.className = "account-total";
+    total.textContent = money(remaining);
 
-    const balanceInfo = document.createElement("div");
-    balanceInfo.className = "balance";
+    const balance = document.createElement("div");
+    balance.className = "balance";
 
     const paidText = document.createElement("span");
     paidText.textContent = `จ่ายไปแล้ว ${money(paid)}`;
@@ -877,14 +720,14 @@ function renderAccounts(accountList) {
     const remainingText = document.createElement("strong");
     remainingText.textContent = `คงเหลือ ${money(remaining)}`;
 
-    balanceInfo.append(paidText,remainingText);
+    balance.append(paidText,remainingText);
 
     const progress = document.createElement("div");
     progress.className = "progress";
 
-    const progressFill = document.createElement("div");
-    progressFill.style.width = `${progressPercent}%`;
-    progress.appendChild(progressFill);
+    const fill = document.createElement("div");
+    fill.style.width = `${percent}%`;
+    progress.appendChild(fill);
 
     const count = document.createElement("div");
     count.className = "account-count";
@@ -897,7 +740,7 @@ function renderAccounts(accountList) {
     scheduleButton.textContent = "＋ เพิ่มยอดรายปี";
     scheduleButton.addEventListener("click",()=>openScheduleForm(account.id));
 
-    card.append(top,name,caption,balance,balanceInfo,progress,count,scheduleButton);
+    card.append(top,name,caption,total,balance,progress,count,scheduleButton);
     grid.appendChild(card);
   });
 }
@@ -923,7 +766,7 @@ function renderAccountSelects(accountList) {
       paymentSelect.appendChild(option);
     });
 
-    if (accountList.some(a=>a.id===oldPaymentId)) {
+    if (accountList.some(account=>account.id===oldPaymentId)) {
       paymentSelect.value = oldPaymentId;
     }
   }
@@ -939,16 +782,17 @@ function renderAccountSelects(accountList) {
     scheduleSelect.appendChild(option);
   });
 
+  // ยึดบัญชีที่จำไว้ก่อน แล้วค่อยใช้บัญชีเดิมในช่องหรือบัญชีแรก
   const rememberedId = localStorage.getItem(SCHEDULE_ACCOUNT_KEY);
-  const scheduleSelection =
-    accountList.find(account=>account.id===oldScheduleId)?.id ||
+  const selectedId =
     accountList.find(account=>account.id===rememberedId)?.id ||
+    accountList.find(account=>account.id===oldScheduleId)?.id ||
     accountList[0]?.id ||
     "";
 
-  if (scheduleSelection) {
-    scheduleSelect.value = scheduleSelection;
-    localStorage.setItem(SCHEDULE_ACCOUNT_KEY,scheduleSelection);
+  if (selectedId) {
+    scheduleSelect.value = selectedId;
+    localStorage.setItem(SCHEDULE_ACCOUNT_KEY,selectedId);
   } else {
     localStorage.removeItem(SCHEDULE_ACCOUNT_KEY);
   }
@@ -969,7 +813,7 @@ function renderAccountSelects(accountList) {
     filter.appendChild(option);
   });
 
-  if (accountList.some(a=>a.id===oldFilterId)) {
+  if (accountList.some(account=>account.id===oldFilterId)) {
     filter.value = oldFilterId;
   }
 }
@@ -986,17 +830,16 @@ function openAccountForm(account=null) {
 
 function updateScheduleTitle() {
   const select = $("scheduleAccount");
-  const accountName = select.options[select.selectedIndex]?.text||"";
-
-  $("scheduleModalTitle").textContent = accountName
-    ? `กำหนดยอดรายปี: ${accountName}`
-    : "กำหนดยอดรายปี";
-
   const selectedId = select.value;
+  const selectedName = select.options[select.selectedIndex]?.text||"";
 
   if (selectedId) {
     localStorage.setItem(SCHEDULE_ACCOUNT_KEY,selectedId);
   }
+
+  $("scheduleModalTitle").textContent = selectedName
+    ? `กำหนดยอดรายปี: ${selectedName}`
+    : "กำหนดยอดรายปี";
 
   const existing = schedules().find(item=>
     item.accountId===selectedId &&
@@ -1016,19 +859,17 @@ function openScheduleForm(accountId=null) {
   }
 
   activeScheduleYear = String(new Date().getFullYear());
-  $("scheduleForm").reset();
+  $("scheduleAmount").value = "";
   renderAccountSelects(accountList);
 
-  const select = $("scheduleAccount");
-  const requested = accountList.find(account=>account.id===accountId);
-  const remembered = accountList.find(
+  const requestedAccount = accountList.find(account=>account.id===accountId);
+  const rememberedAccount = accountList.find(
     account=>account.id===localStorage.getItem(SCHEDULE_ACCOUNT_KEY)
   );
+  const selectedAccount = requestedAccount||rememberedAccount||accountList[0];
 
-  const selected = requested || remembered || accountList[0];
-
-  select.value = selected.id;
-  localStorage.setItem(SCHEDULE_ACCOUNT_KEY,selected.id);
+  $("scheduleAccount").value = selectedAccount.id;
+  localStorage.setItem(SCHEDULE_ACCOUNT_KEY,selectedAccount.id);
 
   $("scheduleYearText").textContent =
     `ยอดเป้าหมายสำหรับปี ${yearText(activeScheduleYear)}`;
@@ -1062,14 +903,12 @@ function renderSchedule(accountList,paymentList) {
 
     const complete = target>0&&paid>=target;
     const row = document.createElement("tr");
-
     if (complete) row.classList.add("schedule-complete");
 
     addCell(row,yearText(year));
     addCell(
       row,
-      accountList.find(account=>account.id===item.accountId)?.name||
-        "ไม่พบชื่อบัญชี"
+      accountList.find(account=>account.id===item.accountId)?.name||"ไม่พบชื่อบัญชี"
     );
     addCell(row,money(target),"amount");
     addCell(row,money(paid),"amount");
@@ -1104,10 +943,8 @@ function renderPayments(accountList,paymentList) {
     .filter(item=>!month||item.date?.startsWith(month))
     .filter(item=>!accountId||item.accountId===accountId)
     .filter(item=>{
-      const accountName =
-        accountList.find(account=>account.id===item.accountId)?.name||"";
-      return !query||
-        `${accountName} ${item.note||""}`.toLowerCase().includes(query);
+      const name = accountList.find(account=>account.id===item.accountId)?.name||"";
+      return !query||`${name} ${item.note||""}`.toLowerCase().includes(query);
     })
     .sort((a,b)=>(b.date||"").localeCompare(a.date||""));
 
@@ -1125,8 +962,7 @@ function renderPayments(accountList,paymentList) {
     const pill = document.createElement("span");
     pill.className = "pill";
     pill.textContent =
-      accountList.find(account=>account.id===payment.accountId)?.name||
-      "ไม่พบชื่อบัญชี";
+      accountList.find(account=>account.id===payment.accountId)?.name||"ไม่พบชื่อบัญชี";
     accountCell.appendChild(pill);
 
     addCell(row,payment.note||"—");
@@ -1173,13 +1009,9 @@ $("accountForm").addEventListener("submit",event=>{
   }
 
   if (editingId) {
-    save(
-      ACCOUNT_KEY,
-      list.map(account=>account.id===editingId
-        ? {...account,name,initialAmount}
-        : account
-      )
-    );
+    save(ACCOUNT_KEY,list.map(account=>
+      account.id===editingId ? {...account,name,initialAmount} : account
+    ));
   } else {
     list.push({id:makeId(),name,initialAmount});
     save(ACCOUNT_KEY,list);
@@ -1201,18 +1033,19 @@ $("scheduleForm").addEventListener("submit",event=>{
     return;
   }
 
+  // บันทึกบัญชีที่เลือกทันที เพื่อให้คงค่าไว้เมื่อเปิดครั้งต่อไป
   localStorage.setItem(SCHEDULE_ACCOUNT_KEY,accountId);
 
   const list = schedules();
-  const existingIndex = list.findIndex(item=>
+  const index = list.findIndex(item=>
     item.accountId===accountId &&
     scheduleYear(item)===activeScheduleYear
   );
 
-  if (existingIndex>=0) {
-    list[existingIndex].year = activeScheduleYear;
-    list[existingIndex].amount = amount;
-    delete list[existingIndex].month;
+  if (index>=0) {
+    list[index].year = activeScheduleYear;
+    list[index].amount = amount;
+    delete list[index].month;
   } else {
     list.push({
       id:makeId(),
@@ -1242,14 +1075,12 @@ $("paymentForm").addEventListener("submit",event=>{
   }
 
   const account = accounts().find(item=>item.id===accountId);
-
   if (!account) {
     toast("ไม่พบบัญชีที่เลือก");
     return;
   }
 
   const remaining = accountBalance(account);
-
   if (amount>remaining) {
     const proceed = confirm(
       `ยอดที่จ่าย (${money(amount)}) มากกว่ายอดหนี้คงเหลือ (${money(remaining)}) ต้องการบันทึกหรือไม่?`
@@ -1356,10 +1187,7 @@ if (localStorage.getItem(THEME_KEY)==="dark") {
 }
 
 $("todayLabel").textContent = new Intl.DateTimeFormat("th-TH",{
-  weekday:"short",
-  day:"numeric",
-  month:"short",
-  year:"numeric"
+  weekday:"short",day:"numeric",month:"short",year:"numeric"
 }).format(new Date());
 
 migrateOldData();
