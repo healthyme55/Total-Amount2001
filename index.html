@@ -6,221 +6,350 @@
   <title>บันทึกการจ่ายหนี้</title>
   <style>
     :root {
-      --bg:#f5f6fc; --surface:#fff; --surface2:#f8f8fd; --text:#24243a;
-      --muted:#85869d; --line:#ececf4; --purple:#6b5ce7; --purple-soft:#f0eeff;
-      --green:#16866b; --red:#cf5267; --shadow:0 12px 32px rgba(48,43,105,.08);
+      --bg:#f5f6fc;
+      --surface:#fff;
+      --surface2:#f8f8fd;
+      --text:#24243a;
+      --muted:#85869d;
+      --line:#ececf4;
+      --purple:#6b5ce7;
+      --purple-soft:#f0eeff;
+      --green:#16866b;
+      --red:#cf5267;
+      --shadow:0 12px 32px rgba(48,43,105,.08);
     }
+
     body.dark {
-      --bg:#171724; --surface:#222232; --surface2:#29293b; --text:#f1f0fa;
-      --muted:#a4a3ba; --line:#38384b; --purple-soft:#34304e;
+      --bg:#171724;
+      --surface:#222232;
+      --surface2:#29293b;
+      --text:#f1f0fa;
+      --muted:#a4a3ba;
+      --line:#38384b;
+      --purple-soft:#34304e;
       --shadow:0 12px 32px rgba(0,0,0,.2);
     }
-    * { box-sizing:border-box }
+
+    * { box-sizing:border-box; }
     body {
-      margin:0; min-height:100vh; color:var(--text);
+      margin:0;
+      min-height:100vh;
+      color:var(--text);
       background:radial-gradient(ellipse at 10% 0%,rgba(208,202,255,.35),transparent 35%),var(--bg);
-      font-family:system-ui,-apple-system,"Segoe UI",sans-serif; transition:.2s;
+      font-family:system-ui,-apple-system,"Segoe UI",sans-serif;
+      transition:.2s;
     }
-    button,input,select { font:inherit }
-    button { cursor:pointer }
-    .app { width:min(1120px,100%); margin:auto; padding:26px 22px 56px }
-    .topbar,.brand,.top-actions,.section-head,.history-head,.filters,.account-top,.modal-head {
-      display:flex; align-items:center; justify-content:space-between; gap:12px;
+    button,input,select { font:inherit; }
+    button { cursor:pointer; }
+    .app { width:min(1120px,100%); margin:auto; padding:26px 22px 56px; }
+
+    .topbar,.brand,.top-actions,.section-head,.history-head,.filters,
+    .account-top,.modal-head {
+      display:flex;
+      align-items:center;
+      justify-content:space-between;
+      gap:12px;
     }
-    .topbar { margin-bottom:25px }
-    .brand { justify-content:flex-start }
+    .topbar { margin-bottom:25px; }
+    .brand { justify-content:flex-start; }
     .brand-mark {
-      display:grid; place-items:center; width:44px; height:44px; color:#fff;
-      font-size:20px; font-weight:800; border-radius:15px;
+      display:grid;
+      place-items:center;
+      width:44px;
+      height:44px;
+      color:#fff;
+      font-size:20px;
+      font-weight:800;
+      border-radius:15px;
       background:linear-gradient(135deg,#897cf5,#5545d4);
     }
-    .brand-name { margin:0; font-weight:800 }
-    .brand-caption,.today { margin:3px 0 0; color:var(--muted); font-size:12px }
-    .top-actions { justify-content:flex-end }
+    .brand-name { margin:0; font-weight:800; }
+    .brand-caption,.today { margin:3px 0 0; color:var(--muted); font-size:12px; }
+    .top-actions { justify-content:flex-end; }
     .round-button {
-      width:40px; height:40px; color:var(--text); background:var(--surface);
-      border:1px solid var(--line); border-radius:13px;
+      width:40px;
+      height:40px;
+      color:var(--text);
+      background:var(--surface);
+      border:1px solid var(--line);
+      border-radius:13px;
     }
-    .welcome { margin-bottom:18px }
-    .welcome h1 { margin:0; font-size:clamp(25px,4vw,34px) }
-    .welcome p,.section-subtitle { margin:6px 0 0; color:var(--muted); font-size:13px }
+
+    .welcome { margin-bottom:18px; }
+    .welcome h1 { margin:0; font-size:clamp(25px,4vw,34px); }
+    .welcome p,.section-subtitle { margin:6px 0 0; color:var(--muted); font-size:13px; }
 
     .hero {
-      position:relative; overflow:hidden; padding:28px 32px; margin-bottom:15px;
-      color:#fff; border-radius:24px;
+      position:relative;
+      overflow:hidden;
+      padding:28px 32px;
+      margin-bottom:15px;
+      color:#fff;
+      border-radius:24px;
       background:linear-gradient(115deg,#5948d8,#8060e8 48%,#d35f9e);
       box-shadow:0 18px 42px rgba(91,76,207,.22);
     }
     .hero::before,.hero::after {
-      content:""; position:absolute; border:1px solid rgba(255,255,255,.16);
-      border-radius:50%; pointer-events:none;
+      content:"";
+      position:absolute;
+      border:1px solid rgba(255,255,255,.16);
+      border-radius:50%;
+      pointer-events:none;
     }
-    .hero::before { width:300px;height:300px;right:8%;top:-210px }
-    .hero::after { width:220px;height:220px;right:-25px;bottom:-160px }
+    .hero::before { width:300px;height:300px;right:8%;top:-210px; }
+    .hero::after { width:220px;height:220px;right:-25px;bottom:-160px; }
     .hero-content {
-      position:relative; z-index:1; display:flex; align-items:center;
-      justify-content:space-between; gap:18px;
+      position:relative;
+      z-index:1;
+      display:flex;
+      align-items:center;
+      justify-content:space-between;
+      gap:18px;
     }
-    .hero-label { margin:0 0 8px; color:#ffffffcf; font-size:14px }
-    .hero-total { margin:0; font-size:clamp(36px,7vw,50px); font-weight:850 }
-    .hero-note { margin:8px 0 0; color:#ffffffcf; font-size:13px }
+    .hero-label { margin:0 0 8px; color:#ffffffcf; font-size:14px; }
+    .hero-total { margin:0; font-size:clamp(36px,7vw,50px); font-weight:850; }
+    .hero-note { margin:8px 0 0; color:#ffffffcf; font-size:13px; }
     .hero-symbol {
-      display:grid; place-items:center; width:76px; height:76px; flex:0 0 76px;
-      border:1px solid #ffffff45; border-radius:25px; background:#ffffff20;
-      font-size:32px; font-weight:800;
+      display:grid;
+      place-items:center;
+      width:76px;
+      height:76px;
+      flex:0 0 76px;
+      border:1px solid #ffffff45;
+      border-radius:25px;
+      background:#ffffff20;
+      font-size:32px;
+      font-weight:800;
     }
 
-    .stats { display:grid; grid-template-columns:repeat(5,minmax(0,1fr)); gap:12px }
+    .stats { display:grid; grid-template-columns:repeat(5,minmax(0,1fr)); gap:12px; }
     .stat,.panel,.account-card {
-      border:1px solid var(--line); border-radius:17px;
-      background:var(--surface); box-shadow:var(--shadow);
+      border:1px solid var(--line);
+      border-radius:17px;
+      background:var(--surface);
+      box-shadow:var(--shadow);
     }
-    .stat { display:flex; align-items:center; gap:10px; padding:14px 12px; min-width:0 }
+    .stat { display:flex; align-items:center; gap:10px; min-width:0; padding:14px 12px; }
     .stat-icon {
-      display:grid; place-items:center; width:38px; height:38px; flex:0 0 38px;
-      border-radius:13px; color:#6752dc; background:#eeeaff; font-weight:800;
+      display:grid;
+      place-items:center;
+      width:38px;
+      height:38px;
+      flex:0 0 38px;
+      border-radius:13px;
+      color:#6752dc;
+      background:#eeeaff;
+      font-weight:800;
     }
-    .stat:nth-child(2) .stat-icon { color:#158766; background:#e5f7ef }
-    .stat:nth-child(3) .stat-icon { color:#d37b20; background:#fff1dc }
-    .stat:nth-child(4) .stat-icon { color:#d94f8a; background:#fff0f6 }
-    .stat:nth-child(5) .stat-icon { color:#3788c6; background:#e8f5ff }
-    .stat-label { margin:0; color:var(--muted); font-size:11px; line-height:1.4 }
-    .stat-value { margin:4px 0 0; font-size:15px; font-weight:800; overflow-wrap:anywhere }
+    .stat:nth-child(2) .stat-icon { color:#158766; background:#e5f7ef; }
+    .stat:nth-child(3) .stat-icon { color:#d37b20; background:#fff1dc; }
+    .stat:nth-child(4) .stat-icon { color:#d94f8a; background:#fff0f6; }
+    .stat:nth-child(5) .stat-icon { color:#3788c6; background:#e8f5ff; }
+    .stat-label { margin:0; color:var(--muted); font-size:11px; line-height:1.4; }
+    .stat-value { margin:4px 0 0; font-size:15px; font-weight:800; overflow-wrap:anywhere; }
 
-    .section { margin-top:28px }
-    .section-head { margin-bottom:13px }
-    .section-title { margin:0; font-size:19px }
+    .section { margin-top:28px; }
+    .section-head { margin-bottom:13px; }
+    .section-title { margin:0; font-size:19px; }
     .primary,.secondary,.danger-button {
-      min-height:39px; padding:8px 13px; border-radius:10px; font-weight:700;
+      min-height:39px;
+      padding:8px 13px;
+      border-radius:10px;
+      font-weight:700;
     }
     .primary {
-      color:#fff; border:0; background:linear-gradient(120deg,#705de8,#b34ec2 55%,#df5b91);
+      color:#fff;
+      border:0;
+      background:linear-gradient(120deg,#705de8,#b34ec2 55%,#df5b91);
       box-shadow:0 6px 14px #705de833;
     }
-    .secondary { color:var(--purple); border:1px solid #dedbff; background:var(--purple-soft) }
-    .danger-button { color:var(--red); border:0; background:#cf52671a }
-    .small-button { min-height:auto; padding:6px 9px; font-size:12px }
+    .secondary { color:var(--purple); border:1px solid #dedbff; background:var(--purple-soft); }
+    .danger-button { color:var(--red); border:0; background:#cf52671a; }
+    .small-button { min-height:auto; padding:6px 9px; font-size:12px; }
 
-    .account-grid { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:14px }
-    .account-card { position:relative; overflow:hidden; padding:17px }
+    .account-grid { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:14px; }
+    .account-card { position:relative; overflow:hidden; padding:17px; }
     .account-card::before {
-      content:""; position:absolute; inset:0 0 auto; height:5px; background:var(--card-color);
+      content:"";
+      position:absolute;
+      inset:0 0 auto;
+      height:5px;
+      background:var(--card-color);
     }
-    .account-card:nth-child(6n+1) { --card-color:#7568ed }
-    .account-card:nth-child(6n+2) { --card-color:#e05d91 }
-    .account-card:nth-child(6n+3) { --card-color:#e39a36 }
-    .account-card:nth-child(6n+4) { --card-color:#35a783 }
-    .account-card:nth-child(6n+5) { --card-color:#438ed7 }
-    .account-card:nth-child(6n) { --card-color:#18a1a6 }
-    .account-top { align-items:flex-start }
+    .account-card:nth-child(6n+1) { --card-color:#7568ed; }
+    .account-card:nth-child(6n+2) { --card-color:#e05d91; }
+    .account-card:nth-child(6n+3) { --card-color:#e39a36; }
+    .account-card:nth-child(6n+4) { --card-color:#35a783; }
+    .account-card:nth-child(6n+5) { --card-color:#438ed7; }
+    .account-card:nth-child(6n) { --card-color:#18a1a6; }
+    .account-top { align-items:flex-start; }
     .account-badge {
-      display:grid; place-items:center; width:39px; height:39px;
-      color:var(--card-color); background:var(--purple-soft);
-      border-radius:13px; font-weight:800; font-size:13px;
+      display:grid;
+      place-items:center;
+      width:39px;
+      height:39px;
+      color:var(--card-color);
+      background:var(--purple-soft);
+      border-radius:13px;
+      font-weight:800;
+      font-size:13px;
     }
-    .account-actions { display:flex; gap:3px }
+    .account-actions { display:flex; gap:3px; }
     .icon-button {
-      width:31px; height:31px; color:var(--muted); border:0;
-      border-radius:9px; background:transparent;
+      width:31px;
+      height:31px;
+      color:var(--muted);
+      border:0;
+      border-radius:9px;
+      background:transparent;
     }
-    .icon-button:hover { color:var(--red); background:#cf52671a }
-    .account-name { margin:11px 0 4px; font-size:15px; overflow-wrap:anywhere }
-    .account-caption { margin:0; color:var(--muted); font-size:12px }
-    .account-total { margin:6px 0 0; color:var(--card-color); font-size:22px; font-weight:850 }
+    .icon-button:hover { color:var(--red); background:#cf52671a; }
+    .account-name { margin:11px 0 4px; font-size:15px; overflow-wrap:anywhere; }
+    .account-caption { margin:0; color:var(--muted); font-size:12px; }
+    .account-total { margin:6px 0 0; color:var(--card-color); font-size:22px; font-weight:850; }
     .balance-info {
-      display:flex; justify-content:space-between; gap:8px;
-      margin-top:11px; color:var(--muted); font-size:11px;
+      display:flex;
+      justify-content:space-between;
+      gap:8px;
+      margin-top:11px;
+      color:var(--muted);
+      font-size:11px;
     }
-    .balance-info strong { color:var(--green); text-align:right }
-    .interest-label { margin-top:8px; color:var(--muted); font-size:11px; line-height:1.5 }
-    .progress-track { height:7px; margin-top:9px; overflow:hidden; border-radius:99px; background:var(--line) }
-    .progress-fill { height:100%; border-radius:inherit; background:linear-gradient(90deg,#38c99a,#16866b) }
-    .account-count { margin-top:8px; color:var(--muted); font-size:11px }
+    .balance-info strong { color:var(--green); text-align:right; }
+    .interest-label { margin-top:8px; color:var(--muted); font-size:11px; line-height:1.5; }
+    .progress-track { height:7px; margin-top:9px; overflow:hidden; border-radius:99px; background:var(--line); }
+    .progress-fill { height:100%; border-radius:inherit; background:linear-gradient(90deg,#38c99a,#16866b); }
+    .account-count { margin-top:8px; color:var(--muted); font-size:11px; }
 
-    .panel { padding:19px }
-    .chart-total { color:var(--purple); font-size:12px; font-weight:800 }
-    .chart { display:grid; grid-template-columns:repeat(7,1fr); gap:10px; height:145px; padding-top:10px }
-    .bar-group { display:flex; height:100%; flex-direction:column; justify-content:flex-end; align-items:center; gap:7px }
-    .bar-value,.bar-label { color:var(--muted); font-size:10px; white-space:nowrap }
-    .bar-track { display:flex; align-items:flex-end; width:min(36px,100%); height:100% }
-    .bar { width:100%; min-height:4px; border-radius:8px 8px 3px 3px; background:linear-gradient(#ab9cff,#7059df) }
-    .bar-group:nth-child(2) .bar { background:linear-gradient(#ff9dc0,#dc4f88) }
-    .bar-group:nth-child(3) .bar { background:linear-gradient(#ffd17b,#e48c2b) }
-    .bar-group:nth-child(4) .bar { background:linear-gradient(#75d8b5,#259a73) }
-    .bar-group:nth-child(5) .bar { background:linear-gradient(#88c8ff,#3d87d6) }
-    .bar-group:nth-child(6) .bar { background:linear-gradient(#77dce0,#199ba5) }
-    .bar-group:nth-child(7) .bar { background:linear-gradient(#72dfbb,#15966e) }
+    .panel { padding:19px; }
+    .chart-total { color:var(--purple); font-size:12px; font-weight:800; }
+    .chart { display:grid; grid-template-columns:repeat(7,1fr); gap:10px; height:145px; padding-top:10px; }
+    .bar-group { display:flex; height:100%; flex-direction:column; justify-content:flex-end; align-items:center; gap:7px; }
+    .bar-value,.bar-label { color:var(--muted); font-size:10px; white-space:nowrap; }
+    .bar-track { display:flex; align-items:flex-end; width:min(36px,100%); height:100%; }
+    .bar { width:100%; min-height:4px; border-radius:8px 8px 3px 3px; background:linear-gradient(#ab9cff,#7059df); }
+    .bar-group:nth-child(2) .bar { background:linear-gradient(#ff9dc0,#dc4f88); }
+    .bar-group:nth-child(3) .bar { background:linear-gradient(#ffd17b,#e48c2b); }
+    .bar-group:nth-child(4) .bar { background:linear-gradient(#75d8b5,#259a73); }
+    .bar-group:nth-child(5) .bar { background:linear-gradient(#88c8ff,#3d87d6); }
+    .bar-group:nth-child(6) .bar { background:linear-gradient(#77dce0,#199ba5); }
+    .bar-group:nth-child(7) .bar { background:linear-gradient(#72dfbb,#15966e); }
 
-    .history-head { align-items:flex-start; margin-bottom:12px }
-    .filters { justify-content:flex-end; flex-wrap:wrap }
+    .history-head { align-items:flex-start; margin-bottom:12px; }
+    .filters { justify-content:flex-end; flex-wrap:wrap; }
     .control {
-      min-height:39px; padding:8px 10px; color:var(--text);
-      border:1px solid var(--line); border-radius:9px; background:var(--surface); outline:none;
+      min-height:39px;
+      padding:8px 10px;
+      color:var(--text);
+      border:1px solid var(--line);
+      border-radius:9px;
+      background:var(--surface);
+      outline:none;
     }
-    .control:focus,.field input:focus,.field select:focus { border-color:#9b91f3; box-shadow:0 0 0 3px #6758e71f }
-    .search { width:180px }.account-filter { width:150px }.month-filter { width:145px }
-    .table-wrap { overflow-x:auto }
-    table { width:100%; min-width:630px; border-collapse:collapse }
-    th,td { padding:12px 9px; text-align:left; border-bottom:1px solid var(--line) }
-    th { color:var(--muted); font-size:12px; font-weight:650 }
-    td { font-size:13px }
-    th.amount,td.amount { text-align:right }
-    td.amount { font-weight:800 }
-    td:last-child,th:last-child { text-align:right }
-    .pill { padding:5px 9px; color:#644bd1; background:linear-gradient(120deg,#f0edff,#e8f3ff); border-radius:8px; font-size:12px }
-    .empty { padding:28px 10px; color:var(--muted); text-align:center; font-size:14px }
-    .privacy { margin:12px 2px 0; color:var(--muted); font-size:11px }
+    .control:focus,.field input:focus,.field select:focus {
+      border-color:#9b91f3;
+      box-shadow:0 0 0 3px #6758e71f;
+    }
+    .search { width:180px; }
+    .account-filter { width:150px; }
+    .month-filter { width:145px; }
+    .table-wrap { overflow-x:auto; }
+    table { width:100%; min-width:630px; border-collapse:collapse; }
+    th,td { padding:12px 9px; text-align:left; border-bottom:1px solid var(--line); }
+    th { color:var(--muted); font-size:12px; font-weight:650; }
+    td { font-size:13px; }
+    th.amount,td.amount { text-align:right; }
+    td.amount { font-weight:800; }
+    td:last-child,th:last-child { text-align:right; }
+    .pill { padding:5px 9px; color:#644bd1; background:linear-gradient(120deg,#f0edff,#e8f3ff); border-radius:8px; font-size:12px; }
+    .empty { padding:28px 10px; color:var(--muted); text-align:center; font-size:14px; }
+    .privacy { margin:12px 2px 0; color:var(--muted); font-size:11px; }
 
     .overlay {
-      position:fixed; inset:0; z-index:10; display:none; place-items:center;
-      padding:16px; background:#19182d80; backdrop-filter:blur(5px);
+      position:fixed;
+      inset:0;
+      z-index:10;
+      display:none;
+      place-items:center;
+      padding:16px;
+      background:#19182d80;
+      backdrop-filter:blur(5px);
     }
-    .overlay.open { display:grid }
+    .overlay.open { display:grid; }
     .modal {
-      width:min(460px,100%); max-height:92vh; overflow:auto; padding:21px;
-      border:1px solid var(--line); border-radius:19px; background:var(--surface);
+      width:min(460px,100%);
+      max-height:92vh;
+      overflow:auto;
+      padding:21px;
+      border:1px solid var(--line);
+      border-radius:19px;
+      background:var(--surface);
       box-shadow:0 25px 80px #0003;
     }
-    .modal-head { margin-bottom:16px }
-    .modal-head h2 { margin:0; font-size:19px }
-    .close-modal { width:34px; height:34px; color:var(--muted); background:var(--surface2); border:0; border-radius:10px; font-size:19px }
-    .field { margin-bottom:13px }
-    .field label { display:block; margin-bottom:6px; font-size:13px; font-weight:700 }
+    .modal-head { margin-bottom:16px; }
+    .modal-head h2 { margin:0; font-size:19px; }
+    .close-modal {
+      width:34px;
+      height:34px;
+      color:var(--muted);
+      background:var(--surface2);
+      border:0;
+      border-radius:10px;
+      font-size:19px;
+    }
+    .field { margin-bottom:13px; }
+    .field label { display:block; margin-bottom:6px; font-size:13px; font-weight:700; }
     .field input,.field select {
-      width:100%; min-height:43px; padding:9px 11px; color:var(--text);
-      border:1px solid var(--line); border-radius:9px; background:var(--surface); outline:none;
+      width:100%;
+      min-height:43px;
+      padding:9px 11px;
+      color:var(--text);
+      border:1px solid var(--line);
+      border-radius:9px;
+      background:var(--surface);
+      outline:none;
     }
-    .field-help { margin:5px 0 0; color:var(--muted); font-size:11px; line-height:1.5 }
-    .modal-actions { display:flex; justify-content:flex-end; gap:8px; margin-top:17px }
+    .field-help { margin:5px 0 0; color:var(--muted); font-size:11px; line-height:1.5; }
+    .modal-actions { display:flex; justify-content:flex-end; gap:8px; margin-top:17px; }
     .toast {
-      position:fixed; right:20px; bottom:20px; z-index:20; max-width:calc(100vw - 40px);
-      padding:12px 15px; color:#fff; background:#25243a; border-radius:11px;
-      opacity:0; transform:translateY(10px); pointer-events:none; transition:.2s;
+      position:fixed;
+      right:20px;
+      bottom:20px;
+      z-index:20;
+      max-width:calc(100vw - 40px);
+      padding:12px 15px;
+      color:#fff;
+      background:#25243a;
+      border-radius:11px;
+      opacity:0;
+      transform:translateY(10px);
+      pointer-events:none;
+      transition:.2s;
     }
-    .toast.show { opacity:1; transform:translateY(0) }
-    body.dark .pill { color:#d1c8ff; background:#38314f }
-    body.dark .account-badge { background:color-mix(in srgb,var(--card-color) 25%,#222232) }
+    .toast.show { opacity:1; transform:translateY(0); }
+    body.dark .pill { color:#d1c8ff; background:#38314f; }
+    body.dark .account-badge { background:color-mix(in srgb,var(--card-color) 25%,#222232); }
 
     @media(max-width:900px) {
-      .stats { grid-template-columns:repeat(3,minmax(0,1fr)) }
-      .account-grid { grid-template-columns:repeat(2,minmax(0,1fr)) }
+      .stats { grid-template-columns:repeat(3,minmax(0,1fr)); }
+      .account-grid { grid-template-columns:repeat(2,minmax(0,1fr)); }
     }
     @media(max-width:600px) {
-      .app { padding:18px 13px 38px }
-      .today { display:none }
-      .hero { padding:22px 19px }
-      .hero-symbol { width:60px;height:60px;flex-basis:60px;border-radius:19px }
-      .stats { grid-template-columns:repeat(2,minmax(0,1fr)); gap:8px }
-      .stat { align-items:flex-start; flex-direction:column; gap:7px; padding:11px }
-      .stat-value { font-size:13px }
-      .account-grid { grid-template-columns:1fr }
-      .section-head,.history-head { align-items:flex-start; flex-direction:column }
-      .filters { width:100%; justify-content:flex-start }
-      .search { width:100% }
-      .account-filter,.month-filter { flex:1; width:auto; min-width:0 }
-      .panel { padding:15px 12px }
-      .chart { gap:5px; height:125px }
-      .bar-value,.bar-label { font-size:9px }
+      .app { padding:18px 13px 38px; }
+      .today { display:none; }
+      .hero { padding:22px 19px; }
+      .hero-symbol { width:60px;height:60px;flex-basis:60px;border-radius:19px; }
+      .stats { grid-template-columns:repeat(2,minmax(0,1fr)); gap:8px; }
+      .stat { align-items:flex-start; flex-direction:column; gap:7px; padding:11px; }
+      .stat-value { font-size:13px; }
+      .account-grid { grid-template-columns:1fr; }
+      .section-head,.history-head { align-items:flex-start; flex-direction:column; }
+      .filters { width:100%; justify-content:flex-start; }
+      .search { width:100%; }
+      .account-filter,.month-filter { flex:1; width:auto; min-width:0; }
+      .panel { padding:15px 12px; }
+      .chart { gap:5px; height:125px; }
+      .bar-value,.bar-label { font-size:9px; }
     }
   </style>
 </head>
@@ -266,7 +395,10 @@
 
   <section class="section">
     <div class="section-head">
-      <div><h2 class="section-title">ยอดจ่ายรายเดือน</h2><p class="section-subtitle">ภาพรวมการจ่ายย้อนหลัง 7 เดือน</p></div>
+      <div>
+        <h2 class="section-title">ยอดจ่ายรายเดือน</h2>
+        <p class="section-subtitle">ภาพรวมการจ่ายย้อนหลัง 7 เดือน</p>
+      </div>
       <div class="chart-total" id="chartTotal"></div>
     </div>
     <div class="panel"><div class="chart" id="monthlyChart"></div></div>
@@ -274,7 +406,10 @@
 
   <section class="section">
     <div class="section-head">
-      <div><h2 class="section-title">บัญชีหนี้ของฉัน</h2><p class="section-subtitle">ยอดคงเหลือและดอกเบี้ยแยกตามบัญชี</p></div>
+      <div>
+        <h2 class="section-title">บัญชีหนี้ของฉัน</h2>
+        <p class="section-subtitle">ยอดคงเหลือและดอกเบี้ยแยกตามบัญชี</p>
+      </div>
       <button class="primary" id="addAccountButton" type="button">＋ เพิ่มบัญชี</button>
     </div>
     <div class="account-grid" id="accountGrid"></div>
@@ -282,7 +417,10 @@
 
   <section class="section">
     <div class="section-head">
-      <div><h2 class="section-title">ประวัติการจ่าย</h2><p class="section-subtitle">รายการที่บันทึกไว้ทั้งหมด</p></div>
+      <div>
+        <h2 class="section-title">ประวัติการจ่าย</h2>
+        <p class="section-subtitle">รายการที่บันทึกไว้ทั้งหมด</p>
+      </div>
       <button class="primary" id="addPaymentButton" type="button">＋ เพิ่มรายการจ่าย</button>
     </div>
     <div class="panel">
@@ -313,11 +451,19 @@
       <h2 id="accountModalTitle">เพิ่มบัญชีหนี้</h2>
       <button class="close-modal" type="button" data-close="accountOverlay" aria-label="ปิด">×</button>
     </div>
-    <div class="field"><label for="accountName">ชื่อบัญชี</label><input id="accountName" maxlength="60" placeholder="เช่น บัตรเครดิตธนาคาร A" required></div>
-    <div class="field"><label for="accountInitial">เงินต้นตั้งต้น (บาท)</label><input id="accountInitial" type="number" min="0" step="0.01" placeholder="เช่น 84000" required></div>
-    <div class="field"><label for="accountRate">ดอกเบี้ยต่อปี (%)</label><input id="accountRate" type="number" min="0" step="0.01" value="1" required></div>
-    <div class="field"><label for="accountStart">วันที่เริ่มคิดดอกเบี้ย</label><input id="accountStart" type="date" required></div>
-    <p class="field-help">ประมาณการดอกเบี้ยแบบรายวัน ไม่ทบต้น ใช้ 365 วันต่อปี</p>
+    <div class="field">
+      <label for="accountName">ชื่อบัญชี</label>
+      <input id="accountName" maxlength="60" placeholder="เช่น บัตรเครดิตธนาคาร A" required>
+    </div>
+    <div class="field">
+      <label for="accountInitial">เงินต้นตั้งต้น (บาท)</label>
+      <input id="accountInitial" type="number" min="0" step="0.01" placeholder="เช่น 84000" required>
+    </div>
+    <div class="field">
+      <label for="accountStart">วันที่เริ่มคิดดอกเบี้ย</label>
+      <input id="accountStart" type="date" required>
+    </div>
+    <p class="field-help">ปีแรก 1.50% ต่อปี จากนั้นเพิ่มปีละ 1 จุดเปอร์เซ็นต์ ไม่มีเพดาน คำนวณรายวันแบบไม่ทบต้น</p>
     <div class="modal-actions">
       <button class="secondary" type="button" data-close="accountOverlay">ยกเลิก</button>
       <button class="primary" id="saveAccountButton" type="submit">เพิ่มบัญชี</button>
@@ -352,46 +498,68 @@
   let editingId = null;
   let toastTimer;
 
-  function id() {
-    return crypto.randomUUID ? crypto.randomUUID() : `${Date.now()}-${Math.random()}`;
+  function makeId() {
+    return window.crypto?.randomUUID
+      ? window.crypto.randomUUID()
+      : `${Date.now()}-${Math.random().toString(16).slice(2)}`;
   }
+
   function today() {
     const d = new Date();
     return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,"0")}-${String(d.getDate()).padStart(2,"0")}`;
   }
+
   function load(key) {
     try {
       const value = JSON.parse(localStorage.getItem(key) || "[]");
       return Array.isArray(value) ? value : [];
-    } catch { return []; }
+    } catch {
+      return [];
+    }
   }
-  function save(key, value) { localStorage.setItem(key, JSON.stringify(value)); }
+
+  function save(key, value) {
+    localStorage.setItem(key, JSON.stringify(value));
+  }
+
   function accounts() { return load(ACCOUNT_KEY); }
   function payments() { return load(PAYMENT_KEY); }
+
   function money(value) {
     return new Intl.NumberFormat("th-TH", {
-      style:"currency", currency:"THB", maximumFractionDigits:2
+      style:"currency",
+      currency:"THB",
+      maximumFractionDigits:2
     }).format(value || 0);
   }
+
   function dateMs(value) {
     if (!value || !/^\d{4}-\d{2}-\d{2}$/.test(value)) return NaN;
-    const [y,m,d] = value.split("-").map(Number);
-    return Date.UTC(y,m-1,d);
+    const [year,month,day] = value.split("-").map(Number);
+    return Date.UTC(year,month-1,day);
   }
+
   function dateLabel(value) {
     if (!value) return "—";
-    const [y,m,d] = value.split("-").map(Number);
+    const [year,month,day] = value.split("-").map(Number);
     return new Intl.DateTimeFormat("th-TH", {
-      day:"numeric", month:"short", year:"numeric"
-    }).format(new Date(y,m-1,d));
+      day:"numeric",
+      month:"short",
+      year:"numeric"
+    }).format(new Date(year,month-1,day));
   }
+
   function toast(message) {
     $("toast").textContent = message;
     $("toast").classList.add("show");
     clearTimeout(toastTimer);
-    toastTimer = setTimeout(() => $("toast").classList.remove("show"), 2500);
+    toastTimer = setTimeout(() => $("toast").classList.remove("show"),2500);
   }
-  function openModal(name) { $(`${name}Overlay`).classList.add("open"); }
+
+  function openModal(name) {
+    $(`${name}Overlay`).classList.add("open");
+  }
+
   function closeModal(name) {
     $(`${name}Overlay`).classList.remove("open");
     if (name === "account") {
@@ -402,17 +570,74 @@
     }
   }
 
-  // คิดดอกเบี้ยแบบรายวันจากเงินต้นคงเหลือ ไม่ทบต้น
-  // เงินที่จ่ายตัดดอกเบี้ยค้างก่อน แล้วส่วนที่เหลือจึงลดเงินต้น
+  // วันครบรอบของหนี้ รองรับวันที่ 29 กุมภาพันธ์
+  function anniversaryMs(startMs, years) {
+    const start = new Date(startMs);
+    const year = start.getUTCFullYear() + years;
+    const month = start.getUTCMonth();
+    const day = start.getUTCDate();
+    const lastDay = new Date(Date.UTC(year,month+1,0)).getUTCDate();
+    return Date.UTC(year,month,Math.min(day,lastDay));
+  }
+
+  // จำนวนปีที่ครบแล้ว ณ วันที่กำหนด
+  function completedDebtYears(startMs, atMs) {
+    if (atMs < startMs) return 0;
+
+    let years = new Date(atMs).getUTCFullYear() -
+      new Date(startMs).getUTCFullYear();
+
+    while (years > 0 && anniversaryMs(startMs,years) > atMs) {
+      years--;
+    }
+    while (anniversaryMs(startMs,years+1) <= atMs) {
+      years++;
+    }
+    return years;
+  }
+
+  // ปีแรก 1.50% แล้วเพิ่ม 1 จุดเปอร์เซ็นต์ทุกปี ไม่มีเพดาน
+  function scheduledRateAt(startDate, asOf = today()) {
+    const startMs = dateMs(startDate);
+    const atMs = dateMs(asOf);
+    if (!Number.isFinite(startMs) || !Number.isFinite(atMs) || atMs < startMs) {
+      return 1.5;
+    }
+    return 1.5 + completedDebtYears(startMs,atMs);
+  }
+
+  // คิดดอกเบี้ยรายวัน แบ่งช่วงเมื่อครบวันครบรอบแต่ละปี
+  function accrueSimpleInterest(principal, fromMs, toMs, startMs) {
+    if (principal <= 0 || toMs <= fromMs) return 0;
+
+    let cursor = fromMs;
+    let interest = 0;
+    const dayMs = 86400000;
+
+    while (cursor < toMs) {
+      const yearIndex = completedDebtYears(startMs,cursor);
+      const annualRate = 1.5 + yearIndex;
+      const nextAnniversary = anniversaryMs(startMs,yearIndex+1);
+      const segmentEnd = Math.min(toMs,nextAnniversary);
+      const days = Math.max(0,(segmentEnd-cursor)/dayMs);
+
+      interest += principal * (annualRate/100) * days / 365;
+      cursor = segmentEnd;
+    }
+    return interest;
+  }
+
+  // ไม่ทบต้น; เงินที่จ่ายตัดดอกเบี้ยค้างก่อน แล้วจึงตัดเงินต้น
   function calculateDebt(account, records, asOf = today()) {
     const initial = Number(account.initialAmount);
     if (!Number.isFinite(initial) || initial < 0) {
       return { principal:0, accrued:0, total:0 };
     }
 
-    const start = account.debtStartDate || asOf;
-    const startMs = dateMs(start);
+    const startDate = account.debtStartDate || asOf;
+    const startMs = dateMs(startDate);
     const endMs = dateMs(asOf);
+
     if (!Number.isFinite(startMs) || !Number.isFinite(endMs) || endMs < startMs) {
       return { principal:initial, accrued:0, total:initial };
     }
@@ -420,51 +645,52 @@
     let principal = initial;
     let accrued = 0;
     let cursor = startMs;
-    const rate = Math.max(0, Number(account.interestRate) || 0) / 100;
-    const dayMs = 86400000;
 
-    const sorted = [...records]
+    const sortedPayments = [...records]
       .filter(item => {
-        const t = dateMs(item.date);
-        return Number.isFinite(t) && t >= startMs && t <= endMs;
+        const paymentMs = dateMs(item.date);
+        return Number.isFinite(paymentMs) &&
+          paymentMs >= startMs &&
+          paymentMs <= endMs;
       })
       .sort((a,b) => a.date.localeCompare(b.date));
 
-    for (const payment of sorted) {
+    for (const payment of sortedPayments) {
       const paymentMs = dateMs(payment.date);
-      accrued += principal * rate * Math.max(0, paymentMs-cursor) / dayMs / 365;
+      accrued += accrueSimpleInterest(principal,cursor,paymentMs,startMs);
       cursor = paymentMs;
 
-      const amount = Math.max(0, Number(payment.amount) || 0);
-      const interestPaid = Math.min(amount, accrued);
+      const amount = Math.max(0,Number(payment.amount)||0);
+      const interestPaid = Math.min(amount,accrued);
       accrued -= interestPaid;
-      principal = Math.max(0, principal - (amount-interestPaid));
+      principal = Math.max(0,principal-(amount-interestPaid));
     }
 
-    accrued += principal * rate * Math.max(0, endMs-cursor) / dayMs / 365;
-    return { principal, accrued, total:Math.max(0,principal+accrued) };
+    accrued += accrueSimpleInterest(principal,cursor,endMs,startMs);
+
+    return {
+      principal,
+      accrued,
+      total:Math.max(0,principal+accrued)
+    };
   }
 
   function migrate() {
     const a = accounts();
     const p = payments();
-    let changedA = false, changedP = false;
-
-    a.forEach(account => {
-      if (account.interestRate == null) { account.interestRate = 1; changedA = true; }
-      if (!account.debtStartDate && account.initialAmount != null) {
-        account.debtStartDate = today();
-        changedA = true;
-      }
-    });
+    let changedA = false;
+    let changedP = false;
 
     p.forEach(payment => {
       if (payment.accountId) return;
+
       let account = a.find(item => item.name === payment.name);
       if (!account) {
         account = {
-          id:id(), name:payment.name || "บัญชีเดิม",
-          initialAmount:null, interestRate:1, debtStartDate:null
+          id:makeId(),
+          name:payment.name || "บัญชีเดิม",
+          initialAmount:null,
+          debtStartDate:null
         };
         a.push(account);
         changedA = true;
@@ -477,7 +703,7 @@
     if (changedP) save(PAYMENT_KEY,p);
   }
 
-  function addCell(row, text, className="") {
+  function addCell(row,text,className="") {
     const cell = document.createElement("td");
     cell.textContent = text;
     if (className) cell.className = className;
@@ -486,28 +712,41 @@
   }
 
   function render() {
-    const a = accounts(), p = payments();
-    const month = today().slice(0,7);
-    const paidTotal = p.reduce((s,x) => s + Number(x.amount || 0),0);
-    const paidMonth = p.filter(x => x.date?.startsWith(month))
-      .reduce((s,x) => s + Number(x.amount || 0),0);
-    const known = a.filter(x => x.initialAmount != null && Number.isFinite(Number(x.initialAmount)));
+    const a = accounts();
+    const p = payments();
+    const currentMonth = today().slice(0,7);
 
-    let remainingTotal = 0, monthlyInterest = 0, annualInterest = 0;
+    const paidTotal = p.reduce((sum,item) => sum+Number(item.amount||0),0);
+    const paidMonth = p
+      .filter(item => item.date?.startsWith(currentMonth))
+      .reduce((sum,item) => sum+Number(item.amount||0),0);
+
+    const known = a.filter(account =>
+      account.initialAmount !== null &&
+      account.initialAmount !== undefined &&
+      Number.isFinite(Number(account.initialAmount))
+    );
+
+    let remainingTotal = 0;
+    let annualInterestTotal = 0;
+    let monthlyInterestTotal = 0;
+
     known.forEach(account => {
-      const records = p.filter(x => x.accountId === account.id);
+      const records = p.filter(item => item.accountId === account.id);
       const debt = calculateDebt(account,records);
-      const annual = debt.principal * Math.max(0,Number(account.interestRate)||0) / 100;
+      const rate = scheduledRateAt(account.debtStartDate || today(),today());
+      const annualInterest = debt.principal * rate / 100;
+
       remainingTotal += debt.total;
-      annualInterest += annual;
-      monthlyInterest += annual / 12;
+      annualInterestTotal += annualInterest;
+      monthlyInterestTotal += annualInterest/12;
     });
 
     $("totalPaid").textContent = money(paidTotal);
     $("paidThisMonth").textContent = money(paidMonth);
     $("totalRemaining").textContent = known.length ? money(remainingTotal) : "ยังไม่ระบุ";
-    $("interestMonthly").textContent = money(monthlyInterest);
-    $("interestAnnual").textContent = money(annualInterest);
+    $("interestMonthly").textContent = money(monthlyInterestTotal);
+    $("interestAnnual").textContent = money(annualInterestTotal);
     $("counts").textContent = `${a.length} / ${p.length}`;
     $("heroNote").textContent = p.length
       ? `มีรายการจ่ายที่บันทึกไว้ ${p.length} รายการ`
@@ -519,41 +758,6 @@
     renderHistory(a,p);
   }
 
-  function renderChart(list) {
-    const now = new Date(), months = [];
-    for (let i=6;i>=0;i--) {
-      const d = new Date(now.getFullYear(),now.getMonth()-i,1);
-      const key = `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,"0")}`;
-      const label = new Intl.DateTimeFormat("th-TH",{month:"short"}).format(d);
-      const sum = list.filter(x => x.date?.startsWith(key))
-        .reduce((s,x) => s + Number(x.amount || 0),0);
-      months.push({label,sum});
-    }
-    const max = Math.max(...months.map(x=>x.sum),1);
-    $("chartTotal").textContent = `${money(months.reduce((s,x)=>s+x.sum,0))} ในช่วง 7 เดือน`;
-    const chart = $("monthlyChart");
-    chart.replaceChildren();
-
-    months.forEach(item => {
-      const group = document.createElement("div");
-      group.className = "bar-group";
-      const value = document.createElement("div");
-      value.className = "bar-value";
-      value.textContent = item.sum ? compact(item.sum) : "—";
-      const track = document.createElement("div");
-      track.className = "bar-track";
-      const bar = document.createElement("div");
-      bar.className = "bar";
-      bar.style.height = item.sum ? `${Math.max(8,item.sum/max*100)}%` : "4px";
-      bar.title = `${item.label}: ${money(item.sum)}`;
-      track.appendChild(bar);
-      const label = document.createElement("div");
-      label.className = "bar-label";
-      label.textContent = item.label;
-      group.append(value,track,label);
-      chart.appendChild(group);
-    });
-  }
   function compact(value) {
     if (value >= 1000000) return `${(value/1000000).toFixed(1)}ล.`;
     if (value >= 10000) return `${Math.round(value/1000)}พัน`;
@@ -561,9 +765,57 @@
     return String(Math.round(value));
   }
 
+  function renderChart(list) {
+    const now = new Date();
+    const months = [];
+
+    for (let i=6;i>=0;i--) {
+      const d = new Date(now.getFullYear(),now.getMonth()-i,1);
+      const key = `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,"0")}`;
+      const label = new Intl.DateTimeFormat("th-TH",{month:"short"}).format(d);
+      const sum = list
+        .filter(item => item.date?.startsWith(key))
+        .reduce((total,item) => total+Number(item.amount||0),0);
+      months.push({label,sum});
+    }
+
+    const max = Math.max(...months.map(item=>item.sum),1);
+    $("chartTotal").textContent =
+      `${money(months.reduce((sum,item)=>sum+item.sum,0))} ในช่วง 7 เดือน`;
+
+    const chart = $("monthlyChart");
+    chart.replaceChildren();
+
+    months.forEach(item => {
+      const group = document.createElement("div");
+      group.className = "bar-group";
+
+      const value = document.createElement("div");
+      value.className = "bar-value";
+      value.textContent = item.sum ? compact(item.sum) : "—";
+
+      const track = document.createElement("div");
+      track.className = "bar-track";
+
+      const bar = document.createElement("div");
+      bar.className = "bar";
+      bar.style.height = item.sum ? `${Math.max(8,item.sum/max*100)}%` : "4px";
+      bar.title = `${item.label}: ${money(item.sum)}`;
+      track.appendChild(bar);
+
+      const label = document.createElement("div");
+      label.className = "bar-label";
+      label.textContent = item.label;
+
+      group.append(value,track,label);
+      chart.appendChild(group);
+    });
+  }
+
   function renderAccounts(a,p) {
     const grid = $("accountGrid");
     grid.replaceChildren();
+
     if (!a.length) {
       const empty = document.createElement("div");
       empty.className = "panel";
@@ -575,27 +827,38 @@
     }
 
     a.forEach((account,index) => {
-      const records = p.filter(x => x.accountId === account.id);
-      const paid = records.reduce((s,x) => s + Number(x.amount || 0),0);
-      const hasInitial = account.initialAmount != null && Number.isFinite(Number(account.initialAmount));
-      const debt = hasInitial ? calculateDebt(account,records) : {principal:0,accrued:0,total:0};
-      const rate = Math.max(0,Number(account.interestRate)||0);
-      const annual = debt.principal * rate / 100;
-      const monthly = annual / 12;
+      const records = p.filter(item => item.accountId === account.id);
+      const paid = records.reduce((sum,item) => sum+Number(item.amount||0),0);
+      const hasInitial = account.initialAmount !== null &&
+        account.initialAmount !== undefined &&
+        Number.isFinite(Number(account.initialAmount));
+
+      const debt = hasInitial
+        ? calculateDebt(account,records)
+        : {principal:0,accrued:0,total:0};
+
+      const startDate = account.debtStartDate || today();
+      const rate = scheduledRateAt(startDate,today());
+      const annualInterest = debt.principal * rate / 100;
+      const monthlyInterest = annualInterest / 12;
       const initial = hasInitial ? Number(account.initialAmount) : 0;
       const progress = hasInitial && initial > 0
-        ? Math.min(100,Math.max(0,(initial-debt.principal)/initial*100)) : 0;
+        ? Math.min(100,Math.max(0,(initial-debt.principal)/initial*100))
+        : 0;
 
       const card = document.createElement("article");
       card.className = "account-card";
+
       const top = document.createElement("div");
       top.className = "account-top";
+
       const badge = document.createElement("div");
       badge.className = "account-badge";
       badge.textContent = String(index+1).padStart(2,"0");
 
       const actions = document.createElement("div");
       actions.className = "account-actions";
+
       const edit = document.createElement("button");
       edit.className = "icon-button";
       edit.type = "button";
@@ -609,56 +872,71 @@
       del.textContent = "×";
       del.title = "ลบบัญชี";
       del.addEventListener("click",() => {
-        if (payments().some(x => x.accountId === account.id)) {
+        if (payments().some(item => item.accountId === account.id)) {
           toast("บัญชีนี้มีประวัติการจ่าย จึงยังลบไม่ได้");
           return;
         }
         if (!confirm(`ลบบัญชี “${account.name}” ใช่ไหม?`)) return;
-        save(ACCOUNT_KEY,accounts().filter(x=>x.id!==account.id));
-        render(); toast("ลบบัญชีแล้ว");
+        save(ACCOUNT_KEY,accounts().filter(item => item.id !== account.id));
+        render();
+        toast("ลบบัญชีแล้ว");
       });
+
       actions.append(edit,del);
       top.append(badge,actions);
 
       const name = document.createElement("h3");
       name.className = "account-name";
       name.textContent = account.name;
+
       const caption = document.createElement("p");
       caption.className = "account-caption";
       caption.textContent = `จ่ายไปแล้ว ${money(paid)}`;
+
       const total = document.createElement("p");
       total.className = "account-total";
       total.textContent = hasInitial ? money(debt.total) : "ยังไม่ระบุยอดหนี้";
 
       const balance = document.createElement("div");
       balance.className = "balance-info";
+
       const principal = document.createElement("span");
-      principal.textContent = hasInitial ? `เงินต้นคงเหลือ ${money(debt.principal)}` : "กด ✎ เพื่อใส่ยอดหนี้";
+      principal.textContent = hasInitial
+        ? `เงินต้นคงเหลือ ${money(debt.principal)}`
+        : "กด ✎ เพื่อใส่ยอดหนี้";
+
       const accrued = document.createElement("strong");
-      accrued.textContent = hasInitial ? `ดอกเบี้ยค้าง ${money(debt.accrued)}` : "";
+      accrued.textContent = hasInitial
+        ? `ดอกเบี้ยค้าง ${money(debt.accrued)}`
+        : "";
+
       balance.append(principal,accrued);
 
       const interest = document.createElement("div");
       interest.className = "interest-label";
       interest.textContent = hasInitial
-        ? `ดอกเบี้ย ${rate}%/ปี · ประมาณ ${money(monthly)}/เดือน · ${money(annual)}/ปี`
-        : `ดอกเบี้ย ${rate}% ต่อปี`;
+        ? `อัตราปัจจุบัน ${rate.toFixed(2)}%/ปี · ประมาณ ${money(monthlyInterest)}/เดือน · ${money(annualInterest)}/ปี`
+        : "ระบุยอดเงินต้นและวันที่เริ่มคิดดอกเบี้ยเพื่อคำนวณ";
 
       card.append(top,name,caption,total,balance,interest);
 
       if (hasInitial && initial > 0) {
         const track = document.createElement("div");
         track.className = "progress-track";
+
         const fill = document.createElement("div");
         fill.className = "progress-fill";
         fill.style.width = `${progress}%`;
+
         track.appendChild(fill);
         card.appendChild(track);
       }
+
       const count = document.createElement("div");
       count.className = "account-count";
       count.textContent = `${records.length} รายการจ่าย`;
       card.appendChild(count);
+
       grid.appendChild(card);
     });
   }
@@ -668,7 +946,6 @@
     $("accountForm").reset();
     $("accountName").value = account?.name || "";
     $("accountInitial").value = account?.initialAmount ?? "";
-    $("accountRate").value = account?.interestRate ?? 1;
     $("accountStart").value = account?.debtStartDate || today();
     $("accountModalTitle").textContent = account ? "แก้ไขบัญชีหนี้" : "เพิ่มบัญชีหนี้";
     $("saveAccountButton").textContent = account ? "บันทึกการแก้ไข" : "เพิ่มบัญชี";
@@ -676,64 +953,80 @@
   }
 
   function renderOptions(a) {
-    const select = $("paymentAccount"), previous = select.value;
+    const select = $("paymentAccount");
+    const previous = select.value;
     select.replaceChildren();
-    a.forEach(account => {
-      const option = document.createElement("option");
-      option.value = account.id;
-      option.textContent = account.name;
-      select.appendChild(option);
-    });
-    select.disabled = !a.length;
+
     if (!a.length) {
       const option = document.createElement("option");
       option.value = "";
       option.textContent = "เพิ่มบัญชีหนี้ก่อน";
       select.appendChild(option);
-    } else if (a.some(x=>x.id===previous)) select.value = previous;
+      select.disabled = true;
+    } else {
+      select.disabled = false;
+      a.forEach(account => {
+        const option = document.createElement("option");
+        option.value = account.id;
+        option.textContent = account.name;
+        select.appendChild(option);
+      });
+      if (a.some(item=>item.id===previous)) select.value = previous;
+    }
 
-    const filter = $("accountFilter"), old = filter.value;
+    const filter = $("accountFilter");
+    const old = filter.value;
     filter.replaceChildren();
+
     const all = document.createElement("option");
-    all.value = ""; all.textContent = "ทุกบัญชี";
+    all.value = "";
+    all.textContent = "ทุกบัญชี";
     filter.appendChild(all);
+
     a.forEach(account => {
       const option = document.createElement("option");
-      option.value = account.id; option.textContent = account.name;
+      option.value = account.id;
+      option.textContent = account.name;
       filter.appendChild(option);
     });
-    if (a.some(x=>x.id===old)) filter.value = old;
+
+    if (a.some(item=>item.id===old)) filter.value = old;
   }
 
   function renderHistory(a,p) {
     const month = $("monthFilter").value;
     const accountId = $("accountFilter").value;
     const query = $("searchInput").value.trim().toLowerCase();
+
     const visible = p
-      .filter(x => !month || x.date?.startsWith(month))
-      .filter(x => !accountId || x.accountId===accountId)
-      .filter(x => {
-        const name = a.find(y=>y.id===x.accountId)?.name || "";
-        return !query || `${name} ${x.note||""}`.toLowerCase().includes(query);
+      .filter(item => !month || item.date?.startsWith(month))
+      .filter(item => !accountId || item.accountId===accountId)
+      .filter(item => {
+        const name = a.find(account=>account.id===item.accountId)?.name || "";
+        return !query || `${name} ${item.note||""}`.toLowerCase().includes(query);
       })
       .sort((x,y)=>(y.date||"").localeCompare(x.date||""));
 
     $("resultCount").textContent = `${visible.length} รายการ`;
     $("emptyMessage").style.display = visible.length ? "none" : "block";
+
     const body = $("paymentRows");
     body.replaceChildren();
 
     visible.forEach(item => {
       const row = document.createElement("tr");
       addCell(row,dateLabel(item.date));
+
       const accountCell = document.createElement("td");
       const pill = document.createElement("span");
       pill.className = "pill";
-      pill.textContent = a.find(x=>x.id===item.accountId)?.name || "ไม่พบชื่อบัญชี";
+      pill.textContent = a.find(account=>account.id===item.accountId)?.name || "ไม่พบชื่อบัญชี";
       accountCell.appendChild(pill);
       row.appendChild(accountCell);
-      addCell(row,item.note || "—");
+
+      addCell(row,item.note||"—");
       addCell(row,money(Number(item.amount)||0),"amount");
+
       const action = document.createElement("td");
       const button = document.createElement("button");
       button.className = "danger-button small-button";
@@ -741,8 +1034,9 @@
       button.textContent = "ลบ";
       button.addEventListener("click",() => {
         if (!confirm("ต้องการลบรายการจ่ายนี้หรือไม่?")) return;
-        save(PAYMENT_KEY,payments().filter(x=>x.id!==item.id));
-        render(); toast("ลบรายการแล้ว");
+        save(PAYMENT_KEY,payments().filter(entry=>entry.id!==item.id));
+        render();
+        toast("ลบรายการแล้ว");
       });
       action.appendChild(button);
       row.appendChild(action);
@@ -751,6 +1045,7 @@
   }
 
   $("addAccountButton").addEventListener("click",() => openAccountForm());
+
   $("addPaymentButton").addEventListener("click",() => {
     if (!accounts().length) {
       toast("เพิ่มบัญชีหนี้ก่อน แล้วจึงบันทึกรายการจ่าย");
@@ -762,62 +1057,91 @@
   });
 
   document.querySelectorAll("[data-close]").forEach(button => {
-    button.addEventListener("click",() => closeModal(button.dataset.close.replace("Overlay","")));
+    button.addEventListener("click",() => {
+      closeModal(button.dataset.close.replace("Overlay",""));
+    });
   });
+
   document.querySelectorAll(".overlay").forEach(overlay => {
     overlay.addEventListener("click",event => {
       if (event.target===overlay) closeModal(overlay.id.replace("Overlay",""));
     });
   });
+
   document.addEventListener("keydown",event => {
-    if (event.key==="Escape") document.querySelectorAll(".overlay.open").forEach(x=>closeModal(x.id.replace("Overlay","")));
+    if (event.key==="Escape") {
+      document.querySelectorAll(".overlay.open").forEach(overlay => {
+        closeModal(overlay.id.replace("Overlay",""));
+      });
+    }
   });
 
   $("accountForm").addEventListener("submit",event => {
     event.preventDefault();
+
     const name = $("accountName").value.trim();
     const initialRaw = $("accountInitial").value;
-    const rateRaw = $("accountRate").value;
-    const start = $("accountStart").value;
-    const initialAmount = Number(initialRaw), interestRate = Number(rateRaw);
+    const startDate = $("accountStart").value;
+    const initialAmount = Number(initialRaw);
 
-    if (!name || initialRaw==="" || rateRaw==="" || !start ||
-        !Number.isFinite(initialAmount) || initialAmount<0 ||
-        !Number.isFinite(interestRate) || interestRate<0) {
-      toast("กรุณาตรวจสอบชื่อบัญชี ยอดเงินต้น ดอกเบี้ย และวันที่");
+    if (!name || initialRaw==="" || !startDate ||
+        !Number.isFinite(initialAmount) || initialAmount<0) {
+      toast("กรุณาตรวจสอบชื่อบัญชี ยอดเงินต้น และวันที่");
       return;
     }
 
     const list = accounts();
-    if (list.some(x=>x.name.toLowerCase()===name.toLowerCase() && x.id!==editingId)) {
+    const duplicate = list.some(item =>
+      item.name.toLowerCase()===name.toLowerCase() && item.id!==editingId
+    );
+    if (duplicate) {
       toast("มีบัญชีชื่อนี้อยู่แล้ว");
       return;
     }
 
     if (editingId) {
-      save(ACCOUNT_KEY,list.map(x=>x.id===editingId
-        ? {...x,name,initialAmount,interestRate,debtStartDate:start} : x));
+      save(ACCOUNT_KEY,list.map(item =>
+        item.id===editingId
+          ? {...item,name,initialAmount,debtStartDate:startDate}
+          : item
+      ));
       toast("แก้ไขบัญชีแล้ว");
     } else {
-      list.push({id:id(),name,initialAmount,interestRate,debtStartDate:start});
+      list.push({
+        id:makeId(),
+        name,
+        initialAmount,
+        debtStartDate:startDate
+      });
       save(ACCOUNT_KEY,list);
       toast("เพิ่มบัญชีหนี้แล้ว");
     }
+
     closeModal("account");
     render();
   });
 
   $("paymentForm").addEventListener("submit",event => {
     event.preventDefault();
+
     const amount = Number($("amount").value);
     const accountId = $("paymentAccount").value;
     const date = $("paymentDate").value;
+
     if (!accountId || !date || !Number.isFinite(amount) || amount<=0) {
       toast("กรุณาตรวจสอบบัญชี จำนวนเงิน และวันที่");
       return;
     }
+
     const list = payments();
-    list.push({id:id(),accountId,amount,date,note:$("paymentNote").value.trim()});
+    list.push({
+      id:makeId(),
+      accountId,
+      amount,
+      date,
+      note:$("paymentNote").value.trim()
+    });
+
     save(PAYMENT_KEY,list);
     $("paymentForm").reset();
     closeModal("payment");
@@ -830,31 +1154,53 @@
   });
 
   $("exportButton").addEventListener("click",() => {
-    const a=accounts(), p=payments();
-    if (!p.length) { toast("ยังไม่มีรายการให้ส่งออก"); return; }
-    const rows=[["วันที่","บัญชีหนี้","จำนวนเงิน","หมายเหตุ"]];
+    const a = accounts();
+    const p = payments();
+
+    if (!p.length) {
+      toast("ยังไม่มีรายการให้ส่งออก");
+      return;
+    }
+
+    const rows = [["วันที่","บัญชีหนี้","จำนวนเงิน","หมายเหตุ"]];
     [...p].sort((x,y)=>(x.date||"").localeCompare(y.date||"")).forEach(item => {
-      rows.push([item.date||"",a.find(x=>x.id===item.accountId)?.name||"",item.amount,item.note||""]);
+      rows.push([
+        item.date||"",
+        a.find(account=>account.id===item.accountId)?.name||"",
+        item.amount,
+        item.note||""
+      ]);
     });
-    const csv="\uFEFF"+rows.map(row=>row.map(value=>`"${String(value).replaceAll('"','""')}"`).join(",")).join("\r\n");
-    const url=URL.createObjectURL(new Blob([csv],{type:"text/csv;charset=utf-8"}));
-    const link=document.createElement("a");
-    link.href=url; link.download="ประวัติการจ่ายหนี้.csv"; link.click();
+
+    const csv = "\uFEFF" + rows
+      .map(row=>row.map(value=>`"${String(value).replaceAll('"','""')}"`).join(","))
+      .join("\r\n");
+
+    const url = URL.createObjectURL(new Blob([csv],{type:"text/csv;charset=utf-8"}));
+    const link = document.createElement("a");
+    link.href = url;
+    link.download = "ประวัติการจ่ายหนี้.csv";
+    link.click();
     setTimeout(()=>URL.revokeObjectURL(url),1000);
     toast("ดาวน์โหลดไฟล์ CSV แล้ว");
   });
 
   $("themeButton").addEventListener("click",() => {
-    const dark=document.body.classList.toggle("dark");
+    const dark = document.body.classList.toggle("dark");
     localStorage.setItem(THEME_KEY,dark?"dark":"light");
-    $("themeButton").textContent=dark?"☀":"☾";
+    $("themeButton").textContent = dark ? "☀" : "☾";
   });
+
   if (localStorage.getItem(THEME_KEY)==="dark") {
     document.body.classList.add("dark");
-    $("themeButton").textContent="☀";
+    $("themeButton").textContent = "☀";
   }
-  $("todayLabel").textContent=new Intl.DateTimeFormat("th-TH",{
-    weekday:"short",day:"numeric",month:"short",year:"numeric"
+
+  $("todayLabel").textContent = new Intl.DateTimeFormat("th-TH",{
+    weekday:"short",
+    day:"numeric",
+    month:"short",
+    year:"numeric"
   }).format(new Date());
 
   migrate();
