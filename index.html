@@ -5,36 +5,87 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>บันทึกหนี้</title>
 <style>
-:root{--surface:#fff;--surface2:#f8f8fd;--text:#24243a;--muted:#85869d;--line:#ececf4;--purple:#6b5ce7;--purple-soft:#f0eeff;--green:#16866b;--red:#cf5267;--shadow:0 12px 32px rgba(48,43,105,.08)}
-body.dark{--surface:#222232;--surface2:#29293b;--text:#f1f0fa;--muted:#a4a3ba;--line:#38384b;--purple-soft:#34304e;--shadow:0 12px 32px rgba(0,0,0,.2)}
+:root{
+  --surface:#fff;--surface2:#f8f8fd;--text:#24243a;--muted:#85869d;
+  --line:#ececf4;--purple:#6b5ce7;--purple-soft:#f0eeff;
+  --green:#16866b;--red:#cf5267;--shadow:0 12px 32px rgba(48,43,105,.08)
+}
+body.dark{
+  --surface:#222232;--surface2:#29293b;--text:#f1f0fa;--muted:#a4a3ba;
+  --line:#38384b;--purple-soft:#34304e;--shadow:0 12px 32px rgba(0,0,0,.2)
+}
 *{box-sizing:border-box}
-body{margin:0;min-height:100vh;color:var(--text);background:radial-gradient(ellipse at 8% 5%,rgba(164,148,255,.22),transparent 40%),radial-gradient(ellipse at 95% 18%,rgba(255,173,204,.2),transparent 38%),linear-gradient(135deg,#f8f7ff,#f2f6ff 52%,#fff7fb);background-attachment:fixed;font-family:system-ui,-apple-system,"Segoe UI",sans-serif}
-body.dark{background:radial-gradient(ellipse at 8% 5%,rgba(110,92,200,.2),transparent 40%),radial-gradient(ellipse at 95% 18%,rgba(160,75,120,.14),transparent 38%),linear-gradient(135deg,#171724,#1b1b2b 52%,#211a27);background-attachment:fixed}
-button,input,select{font:inherit}button{cursor:pointer}
+body{
+  margin:0;min-height:100vh;color:var(--text);
+  background:
+    radial-gradient(ellipse at 8% 5%,rgba(164,148,255,.22),transparent 40%),
+    radial-gradient(ellipse at 95% 18%,rgba(255,173,204,.2),transparent 38%),
+    linear-gradient(135deg,#f8f7ff,#f2f6ff 52%,#fff7fb);
+  background-attachment:fixed;
+  font-family:system-ui,-apple-system,"Segoe UI",sans-serif
+}
+body.dark{
+  background:
+    radial-gradient(ellipse at 8% 5%,rgba(110,92,200,.2),transparent 40%),
+    radial-gradient(ellipse at 95% 18%,rgba(160,75,120,.14),transparent 38%),
+    linear-gradient(135deg,#171724,#1b1b2b 52%,#211a27);
+  background-attachment:fixed
+}
+button,input,select{font:inherit}
+button{cursor:pointer}
 .app{width:min(1120px,100%);margin:auto;padding:24px 20px 50px}
-.topbar,.brand,.top-actions,.section-head,.modal-head,.filters{display:flex;align-items:center;justify-content:space-between;gap:12px}
+.topbar,.brand,.top-actions,.section-head,.modal-head,.filters{
+  display:flex;align-items:center;justify-content:space-between;gap:12px
+}
 .brand{justify-content:flex-start}
-.brand-mark{display:grid;place-items:center;width:44px;height:44px;color:#fff;font-size:20px;font-weight:800;border-radius:15px;background:linear-gradient(135deg,#897cf5,#5545d4)}
+.brand-mark{
+  display:grid;place-items:center;width:44px;height:44px;color:#fff;
+  font-size:20px;font-weight:800;border-radius:15px;
+  background:linear-gradient(135deg,#897cf5,#5545d4)
+}
 .brand-name{margin:0;font-weight:800}
 .brand-caption,.today{margin:3px 0 0;color:var(--muted);font-size:12px}
-.round-button{width:40px;height:40px;color:var(--text);background:var(--surface);border:1px solid var(--line);border-radius:13px}
-.welcome{margin:20px 0 18px}.welcome h1{margin:0;font-size:clamp(25px,4vw,34px)}
+.round-button{
+  width:40px;height:40px;color:var(--text);background:var(--surface);
+  border:1px solid var(--line);border-radius:13px
+}
+.welcome{margin:20px 0 18px}
+.welcome h1{margin:0;font-size:clamp(25px,4vw,34px)}
 .welcome p,.section-subtitle{margin:6px 0 0;color:var(--muted);font-size:13px}
-.hero{padding:26px 30px;margin-bottom:16px;color:#fff;border-radius:24px;background:linear-gradient(115deg,#5948d8,#8060e8 48%,#d35f9e);box-shadow:0 18px 42px #5b4ccf38}
+.hero{
+  padding:26px 30px;margin-bottom:16px;color:#fff;border-radius:24px;
+  background:linear-gradient(115deg,#5948d8,#8060e8 48%,#d35f9e);
+  box-shadow:0 18px 42px #5b4ccf38
+}
 .hero-label{margin:0 0 6px;color:#ffffffcf;font-size:14px}
 .hero-total{margin:0;font-size:clamp(36px,7vw,50px);font-weight:850}
 .hero-note{margin:8px 0 0;color:#ffffffcf;font-size:13px}
-.section{margin-top:27px}.section-head{margin-bottom:13px}.section-title{margin:0;font-size:19px}
-.primary,.secondary,.danger{min-height:39px;padding:8px 13px;border-radius:10px;font-weight:700}
-.primary{color:#fff;border:0;background:linear-gradient(120deg,#705de8,#b34ec2 55%,#df5b91);box-shadow:0 6px 14px #705de833}
+.section{margin-top:27px}
+.section-head{margin-bottom:13px}
+.section-title{margin:0;font-size:19px}
+.primary,.secondary,.danger{
+  min-height:39px;padding:8px 13px;border-radius:10px;font-weight:700
+}
+.primary{
+  color:#fff;border:0;
+  background:linear-gradient(120deg,#705de8,#b34ec2 55%,#df5b91);
+  box-shadow:0 6px 14px #705de833
+}
 .secondary{color:var(--purple);border:1px solid #dedbff;background:var(--purple-soft)}
 .danger{color:var(--red);border:0;background:#cf52671a}
 .small{min-height:auto;padding:6px 9px;font-size:12px}
-.panel,.account-card,.summary-card{border:1px solid var(--line);border-radius:17px;background:var(--surface);box-shadow:var(--shadow)}
+.panel,.account-card,.summary-card{
+  border:1px solid var(--line);border-radius:17px;
+  background:var(--surface);box-shadow:var(--shadow)
+}
 .panel{padding:17px}
 .summary-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:14px}
 .summary-card{overflow:hidden}
-.summary-title{margin:0;padding:13px 16px;color:#fff;background:linear-gradient(120deg,#705de8,#b34ec2 55%,#df5b91);font-size:16px;overflow-wrap:anywhere}
+.summary-title{
+  margin:0;padding:13px 16px;color:#fff;
+  background:linear-gradient(120deg,#705de8,#b34ec2 55%,#df5b91);
+  font-size:16px;overflow-wrap:anywhere
+}
 .summary-card:nth-child(6n+2) .summary-title{background:linear-gradient(120deg,#269b79,#57c9a2)}
 .summary-card:nth-child(6n+3) .summary-title{background:linear-gradient(120deg,#d78928,#f2bd62)}
 .summary-card:nth-child(6n+4) .summary-title{background:linear-gradient(120deg,#ce4f86,#ed8eb2)}
@@ -46,51 +97,109 @@ button,input,select{font:inherit}button{cursor:pointer}
 .account-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}
 .account-card{position:relative;overflow:hidden;padding:17px}
 .account-card::before{content:"";position:absolute;inset:0 0 auto;height:5px;background:var(--color)}
-.account-card:nth-child(6n+1){--color:#7568ed}.account-card:nth-child(6n+2){--color:#e05d91}.account-card:nth-child(6n+3){--color:#e39a36}.account-card:nth-child(6n+4){--color:#35a783}.account-card:nth-child(6n+5){--color:#438ed7}.account-card:nth-child(6n){--color:#18a1a6}
+.account-card:nth-child(6n+1){--color:#7568ed}
+.account-card:nth-child(6n+2){--color:#e05d91}
+.account-card:nth-child(6n+3){--color:#e39a36}
+.account-card:nth-child(6n+4){--color:#35a783}
+.account-card:nth-child(6n+5){--color:#438ed7}
+.account-card:nth-child(6n){--color:#18a1a6}
 .account-top{display:flex;justify-content:space-between;align-items:center}
-.badge{display:grid;place-items:center;width:39px;height:39px;color:var(--color);background:var(--purple-soft);border-radius:13px;font-weight:800}
+.badge{
+  display:grid;place-items:center;width:39px;height:39px;color:var(--color);
+  background:var(--purple-soft);border-radius:13px;font-weight:800
+}
 .icon-button{width:31px;height:31px;color:var(--muted);border:0;border-radius:9px;background:transparent}
 .icon-button:hover{color:var(--red);background:#cf52671a}
 .account-name{margin:11px 0 4px;font-size:15px;overflow-wrap:anywhere}
-.account-caption,.account-count{color:var(--muted);font-size:11px}.account-caption{margin:0}
+.account-caption,.account-count{color:var(--muted);font-size:11px}
+.account-caption{margin:0}
 .account-total{margin:8px 0;color:var(--color);font-size:22px;font-weight:850}
 .balance{display:flex;justify-content:space-between;gap:8px;margin-top:10px;color:var(--muted);font-size:11px}
 .balance strong{color:var(--green);text-align:right}
 .progress{height:7px;margin-top:11px;overflow:hidden;border-radius:99px;background:var(--line)}
 .progress div{height:100%;border-radius:inherit;background:linear-gradient(90deg,#38c99a,#16866b)}
-.account-count{margin-top:8px}.schedule-button{margin-top:12px}
+.account-count{margin-top:8px}
+.schedule-button{margin-top:12px}
 .table-wrap{overflow-x:auto}
 table{width:100%;min-width:700px;border-collapse:collapse}
-th,td{padding:11px 9px;text-align:left;border-bottom:1px solid var(--line)}
-th{color:var(--muted);font-size:12px;font-weight:650}td{font-size:13px}
-th.amount,td.amount{text-align:right}td.amount{font-weight:800}
+th,td{padding:11px 9px;text-align:left;border-bottom:1px solid var(--line);vertical-align:middle}
+th{color:var(--muted);font-size:12px;font-weight:650}
+td{font-size:13px}
+th.amount,td.amount{text-align:right}
+td.amount{font-weight:800}
 .empty{padding:25px 10px;color:var(--muted);text-align:center;font-size:14px}
-.schedule-complete td{background:#e7f8ef}.status-complete{color:#16866b;font-weight:800}
+.schedule-complete td{background:#e7f8ef}
+.status-complete{color:#16866b;font-weight:800}
 body.dark .schedule-complete td{background:#203a32}
 .installment-detail{display:block;margin-top:4px;color:var(--muted);font-size:10px;font-weight:400}
-.pill{padding:5px 9px;color:#644bd1;background:linear-gradient(120deg,#f0edff,#e8f3ff);border-radius:8px;font-size:12px}
+.monthly-details{margin-top:6px;text-align:left;font-weight:400}
+.monthly-details summary{color:var(--purple);cursor:pointer;font-size:11px}
+.monthly-list{display:grid;gap:5px;min-width:245px;margin-top:7px}
+.monthly-row{display:flex;justify-content:space-between;gap:10px;color:var(--muted);font-size:10px}
+.monthly-row strong{color:var(--text);text-align:right}
+.pill{
+  padding:5px 9px;color:#644bd1;
+  background:linear-gradient(120deg,#f0edff,#e8f3ff);
+  border-radius:8px;font-size:12px
+}
 body.dark .pill{color:#d1c8ff;background:#38314f}
-.control{min-height:39px;padding:8px 10px;color:var(--text);border:1px solid var(--line);border-radius:9px;background:var(--surface);outline:none}
-.search{width:220px}.filter-account{width:170px}.filter-month{width:150px}
+.control{
+  min-height:39px;padding:8px 10px;color:var(--text);
+  border:1px solid var(--line);border-radius:9px;
+  background:var(--surface);outline:none
+}
+.search{width:220px}
+.filter-account{width:170px}
+.filter-month{width:150px}
 .table-head{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:12px}
 .privacy{margin:12px 2px 0;color:var(--muted);font-size:11px}
-.overlay{position:fixed;inset:0;z-index:10;display:none;place-items:center;padding:16px;background:#19182d80;backdrop-filter:blur(5px)}
+.overlay{
+  position:fixed;inset:0;z-index:10;display:none;place-items:center;
+  padding:16px;background:#19182d80;backdrop-filter:blur(5px)
+}
 .overlay.open{display:grid}
-.modal{width:min(460px,100%);max-height:92vh;overflow:auto;padding:21px;border:1px solid var(--line);border-radius:19px;background:var(--surface);box-shadow:0 25px 80px #0003}
-.modal-head{margin-bottom:16px}.modal-head h2{margin:0;font-size:19px}
-.close-modal{width:34px;height:34px;color:var(--muted);background:var(--surface2);border:0;border-radius:10px;font-size:19px}
-.field{margin-bottom:13px}.field label{display:block;margin-bottom:6px;font-size:13px;font-weight:700}
-.field input,.field select{width:100%;min-height:43px;padding:9px 11px;color:var(--text);border:1px solid var(--line);border-radius:9px;background:var(--surface);outline:none}
+.modal{
+  width:min(460px,100%);max-height:92vh;overflow:auto;padding:21px;
+  border:1px solid var(--line);border-radius:19px;
+  background:var(--surface);box-shadow:0 25px 80px #0003
+}
+.modal-head{margin-bottom:16px}
+.modal-head h2{margin:0;font-size:19px}
+.close-modal{
+  width:34px;height:34px;color:var(--muted);background:var(--surface2);
+  border:0;border-radius:10px;font-size:19px
+}
+.field{margin-bottom:13px}
+.field label{display:block;margin-bottom:6px;font-size:13px;font-weight:700}
+.field input,.field select{
+  width:100%;min-height:43px;padding:9px 11px;color:var(--text);
+  border:1px solid var(--line);border-radius:9px;
+  background:var(--surface);outline:none
+}
 .field-help{margin:5px 0 0;color:var(--muted);font-size:11px;line-height:1.5}
 .installment-list{display:grid;gap:9px}
 .installment-input-wrap label{display:block;margin-bottom:5px;font-size:12px;color:var(--muted)}
 .installment-input-wrap input{width:100%}
 .schedule-total{display:block;font-size:18px;color:var(--purple)}
 .modal-actions{display:flex;justify-content:flex-end;gap:8px;margin-top:17px}
-.toast{position:fixed;right:20px;bottom:20px;z-index:20;max-width:calc(100vw - 40px);padding:12px 15px;color:#fff;background:#25243a;border-radius:11px;opacity:0;transform:translateY(10px);pointer-events:none;transition:.2s}
+.toast{
+  position:fixed;right:20px;bottom:20px;z-index:20;
+  max-width:calc(100vw - 40px);padding:12px 15px;color:#fff;
+  background:#25243a;border-radius:11px;opacity:0;
+  transform:translateY(10px);pointer-events:none;transition:.2s
+}
 .toast.show{opacity:1;transform:translateY(0)}
 @media(max-width:900px){.account-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
-@media(max-width:600px){.app{padding:17px 13px 35px}.today{display:none}.account-grid{grid-template-columns:1fr}.section-head,.table-head{align-items:flex-start;flex-direction:column}.filters{width:100%;flex-wrap:wrap;justify-content:flex-start}.search{width:100%}.filter-account,.filter-month{flex:1;min-width:0}.panel{padding:13px 10px}}
+@media(max-width:600px){
+  .app{padding:17px 13px 35px}
+  .today{display:none}
+  .account-grid{grid-template-columns:1fr}
+  .section-head,.table-head{align-items:flex-start;flex-direction:column}
+  .filters{width:100%;flex-wrap:wrap;justify-content:flex-start}
+  .search{width:100%}
+  .filter-account,.filter-month{flex:1;min-width:0}
+  .panel{padding:13px 10px}
+}
 </style>
 </head>
 <body>
@@ -145,7 +254,7 @@ body.dark .pill{color:#d1c8ff;background:#38314f}
     <div class="section-head">
       <div>
         <h2 class="section-title">ตารางการชำระเงินรายปี</h2>
-        <p class="section-subtitle">เลือกปี กำหนดจำนวนงวด และกรอกยอดแต่ละงวดได้เอง</p>
+        <p class="section-subtitle">ตั้งยอดรายปีและดูการแบ่งเป้าหมายรายเดือน</p>
       </div>
       <button class="primary" id="addScheduleButton" type="button">＋ เพิ่มยอดรายปี</button>
     </div>
@@ -153,10 +262,13 @@ body.dark .pill{color:#d1c8ff;background:#38314f}
       <table>
         <thead>
           <tr>
-            <th>ปี</th><th>บัญชี</th>
+            <th>ปี</th>
+            <th>บัญชี</th>
             <th class="amount">ยอดรายปีที่กำหนด</th>
             <th class="amount">จ่ายแล้วในปีนี้</th>
-            <th class="amount">คงเหลือ</th><th>สถานะ</th><th></th>
+            <th class="amount">คงเหลือ</th>
+            <th>สถานะ</th>
+            <th></th>
           </tr>
         </thead>
         <tbody id="scheduleRows"></tbody>
@@ -191,7 +303,10 @@ body.dark .pill{color:#d1c8ff;background:#38314f}
       <div class="table-wrap">
         <table>
           <thead>
-            <tr><th>วันที่</th><th>บัญชี</th><th>หมายเหตุ</th><th class="amount">จำนวนเงิน</th><th></th></tr>
+            <tr>
+              <th>วันที่</th><th>บัญชี</th><th>หมายเหตุ</th>
+              <th class="amount">จำนวนเงิน</th><th></th>
+            </tr>
           </thead>
           <tbody id="paymentRows"></tbody>
         </table>
@@ -301,7 +416,6 @@ const THEME_KEY="debtTrackerTheme";
 const $=id=>document.getElementById(id);
 
 let editingId=null;
-let activeScheduleYear=null;
 let toastTimer;
 
 function makeId(){
@@ -324,13 +438,17 @@ function accounts(){return load(ACCOUNT_KEY)}
 function payments(){return load(PAYMENT_KEY)}
 function schedules(){return load(SCHEDULE_KEY)}
 function money(value){
-  return new Intl.NumberFormat("th-TH",{style:"currency",currency:"THB",maximumFractionDigits:2}).format(Number(value)||0);
+  return new Intl.NumberFormat("th-TH",{
+    style:"currency",currency:"THB",maximumFractionDigits:2
+  }).format(Number(value)||0);
 }
 function dateText(value){
   if(!value)return "—";
   const [y,m,d]=value.split("-").map(Number);
   if(!y||!m||!d)return value;
-  return new Intl.DateTimeFormat("th-TH",{day:"numeric",month:"short",year:"numeric"}).format(new Date(y,m-1,d));
+  return new Intl.DateTimeFormat("th-TH",{
+    day:"numeric",month:"short",year:"numeric"
+  }).format(new Date(y,m-1,d));
 }
 function yearText(year){return year?`พ.ศ. ${Number(year)+543}`:"—"}
 function toast(message){
@@ -367,16 +485,21 @@ function addCell(row,text,className=""){
 }
 
 function migrateOldData(){
-  let accountList=accounts();
+  let list=accounts();
   const paymentList=payments();
   let accountsChanged=false;
   let paymentsChanged=false;
 
-  accountList=accountList.map(account=>{
+  list=list.map(account=>{
     if(!account.id){account.id=makeId();accountsChanged=true}
-    if(!account.name){account.name=account.accountName||account.title||"บัญชีเดิม";accountsChanged=true}
+    if(!account.name){
+      account.name=account.accountName||account.title||"บัญชีเดิม";
+      accountsChanged=true;
+    }
     if(account.initialAmount===undefined||account.initialAmount===null){
-      account.initialAmount=Number(account.debtAmount??account.initialDebt??account.amount??0)||0;
+      account.initialAmount=Number(
+        account.debtAmount??account.initialDebt??account.amount??0
+      )||0;
       accountsChanged=true;
     }
     return account;
@@ -384,20 +507,20 @@ function migrateOldData(){
 
   paymentList.forEach(payment=>{
     if(!payment.id){payment.id=makeId();paymentsChanged=true}
-    if(payment.accountId&&accountList.some(a=>a.id===payment.accountId))return;
+    if(payment.accountId&&list.some(a=>a.id===payment.accountId))return;
 
     const oldName=payment.accountName||payment.account||payment.name||"บัญชีเดิม";
-    let account=accountList.find(a=>a.name===oldName);
+    let account=list.find(a=>a.name===oldName);
     if(!account){
       account={id:makeId(),name:oldName,initialAmount:0,year:""};
-      accountList.push(account);
+      list.push(account);
       accountsChanged=true;
     }
     payment.accountId=account.id;
     paymentsChanged=true;
   });
 
-  if(accountsChanged)save(ACCOUNT_KEY,accountList);
+  if(accountsChanged)save(ACCOUNT_KEY,list);
   if(paymentsChanged)save(PAYMENT_KEY,paymentList);
 
   const oldSchedules=schedules();
@@ -422,10 +545,16 @@ function migrateOldData(){
 
   const converted=[...grouped.values()].map(item=>{
     const installments=item.installments.length?item.installments:[0];
-    return{...item,installments,amount:installments.reduce((sum,n)=>sum+n,0)};
+    return{
+      ...item,
+      installments,
+      amount:installments.reduce((sum,n)=>sum+n,0)
+    };
   });
 
-  if(JSON.stringify(oldSchedules)!==JSON.stringify(converted))save(SCHEDULE_KEY,converted);
+  if(JSON.stringify(oldSchedules)!==JSON.stringify(converted)){
+    save(SCHEDULE_KEY,converted);
+  }
 }
 
 function render(){
@@ -544,6 +673,7 @@ function renderAccounts(list){
       render();
       toast("ลบบัญชีแล้ว");
     });
+
     actions.append(edit,remove);
     top.append(badge,actions);
 
@@ -675,9 +805,11 @@ function renderInstallmentFields(values=[]){
   for(let i=0;i<count;i++){
     const wrap=document.createElement("div");
     wrap.className="installment-input-wrap";
+
     const label=document.createElement("label");
     label.htmlFor=`installment-${i}`;
     label.textContent=`งวดที่ ${i+1}`;
+
     const input=document.createElement("input");
     input.id=`installment-${i}`;
     input.className="installment-amount";
@@ -687,6 +819,7 @@ function renderInstallmentFields(values=[]){
     input.placeholder=`กรอกยอดงวดที่ ${i+1}`;
     input.required=true;
     input.value=values[i]??"";
+
     wrap.append(label,input);
     container.appendChild(wrap);
   }
@@ -705,7 +838,6 @@ function updateScheduleForm(){
   const name=select.options[select.selectedIndex]?.text||"";
   const year=getScheduleYear();
   const buddhistYear=Number($("scheduleYearInput").value);
-  activeScheduleYear=year;
 
   if(accountId)localStorage.setItem(SCHEDULE_ACCOUNT_KEY,accountId);
 
@@ -738,7 +870,8 @@ function openScheduleForm(accountId=null){
   renderAccountSelects(list);
 
   const selected=list.find(a=>a.id===accountId)||
-    list.find(a=>a.id===localStorage.getItem(SCHEDULE_ACCOUNT_KEY))||list[0];
+    list.find(a=>a.id===localStorage.getItem(SCHEDULE_ACCOUNT_KEY))||
+    list[0];
 
   $("scheduleAccount").value=selected.id;
   localStorage.setItem(SCHEDULE_ACCOUNT_KEY,selected.id);
@@ -746,20 +879,35 @@ function openScheduleForm(accountId=null){
   openModal("schedule");
 }
 
+function monthlyTargetCents(totalCents,monthIndex){
+  const base=Math.floor(totalCents/12);
+  const remainder=totalCents%12;
+  return base+(monthIndex<remainder?1:0);
+}
+
 function renderSchedule(accountList,paymentList){
   const body=$("scheduleRows");
   body.replaceChildren();
+
   const list=schedules().sort((a,b)=>Number(scheduleYear(a))-Number(scheduleYear(b)));
   $("scheduleEmpty").style.display=list.length?"none":"block";
+
+  const monthNames=[
+    "ม.ค.","ก.พ.","มี.ค.","เม.ย.","พ.ค.","มิ.ย.",
+    "ก.ค.","ส.ค.","ก.ย.","ต.ค.","พ.ย.","ธ.ค."
+  ];
 
   list.forEach(item=>{
     const year=scheduleYear(item);
     const installments=Array.isArray(item.installments)&&item.installments.length
       ?item.installments:[Number(item.amount)||0];
     const target=installments.reduce((sum,n)=>sum+(Number(n)||0),0);
+    const totalCents=Math.round(target*100);
+
     const paid=paymentList
       .filter(p=>p.accountId===item.accountId&&p.date?.startsWith(year))
       .reduce((sum,p)=>sum+Math.max(0,Number(p.amount)||0),0);
+
     const complete=target>0&&paid>=target;
     const row=document.createElement("tr");
     if(complete)row.classList.add("schedule-complete");
@@ -767,16 +915,50 @@ function renderSchedule(accountList,paymentList){
     addCell(row,yearText(year));
     addCell(row,accountList.find(a=>a.id===item.accountId)?.name||"ไม่พบชื่อบัญชี");
 
-    const amountCell=addCell(row,"","amount");
-    const amount=document.createElement("strong");
-    amount.textContent=money(target);
-    const detail=document.createElement("small");
-    detail.className="installment-detail";
-    detail.textContent=`${installments.length} งวด: ${installments.map(money).join(" · ")}`;
-    amountCell.append(amount,detail);
+    const targetCell=addCell(row,"","amount");
+    const targetAmount=document.createElement("strong");
+    targetAmount.textContent=money(target);
+
+    const details=document.createElement("details");
+    details.className="monthly-details";
+
+    const summary=document.createElement("summary");
+    summary.textContent="ดูยอดรายเดือน";
+
+    const monthlyList=document.createElement("div");
+    monthlyList.className="monthly-list";
+
+    monthNames.forEach((monthName,index)=>{
+      const monthNumber=String(index+1).padStart(2,"0");
+      const yearMonth=`${year}-${monthNumber}`;
+      const targetCents=monthlyTargetCents(totalCents,index);
+      const monthTarget=targetCents/100;
+
+      const monthPaid=paymentList
+        .filter(p=>p.accountId===item.accountId&&p.date?.startsWith(yearMonth))
+        .reduce((sum,p)=>sum+Math.max(0,Number(p.amount)||0),0);
+
+      const monthRemaining=Math.max(0,monthTarget-monthPaid);
+      const monthRow=document.createElement("div");
+      monthRow.className="monthly-row";
+
+      const label=document.createElement("span");
+      label.textContent=
+        `${monthName} เป้า ${money(monthTarget)} · จ่าย ${money(monthPaid)}`;
+
+      const remaining=document.createElement("strong");
+      remaining.textContent=`เหลือ ${money(monthRemaining)}`;
+
+      monthRow.append(label,remaining);
+      monthlyList.appendChild(monthRow);
+    });
+
+    details.append(summary,monthlyList);
+    targetCell.append(targetAmount,details);
 
     addCell(row,money(paid),"amount");
     addCell(row,money(Math.max(0,target-paid)),"amount");
+
     const status=addCell(row,complete?"✓ ชำระครบ":"ยังชำระไม่ครบ");
     if(complete)status.classList.add("status-complete");
 
@@ -791,6 +973,7 @@ function renderSchedule(accountList,paymentList){
       render();
       toast("ลบยอดรายปีแล้ว");
     });
+
     action.appendChild(remove);
     body.appendChild(row);
   });
@@ -812,17 +995,20 @@ function renderPayments(accountList,paymentList){
 
   $("resultCount").textContent=`${visible.length} รายการ`;
   $("paymentEmpty").style.display=visible.length?"none":"block";
+
   const body=$("paymentRows");
   body.replaceChildren();
 
   visible.forEach(payment=>{
     const row=document.createElement("tr");
     addCell(row,dateText(payment.date));
+
     const accountCell=addCell(row,"");
     const pill=document.createElement("span");
     pill.className="pill";
     pill.textContent=accountList.find(a=>a.id===payment.accountId)?.name||"ไม่พบชื่อบัญชี";
     accountCell.appendChild(pill);
+
     addCell(row,payment.note||"—");
     addCell(row,money(payment.amount),"amount");
 
@@ -837,6 +1023,7 @@ function renderPayments(accountList,paymentList){
       render();
       toast("ลบรายการแล้ว");
     });
+
     action.appendChild(remove);
     body.appendChild(row);
   });
@@ -844,6 +1031,7 @@ function renderPayments(accountList,paymentList){
 
 $("accountForm").addEventListener("submit",event=>{
   event.preventDefault();
+
   const name=$("accountName").value.trim();
   const raw=$("accountInitial").value.trim();
   const initialAmount=Number(raw);
@@ -865,7 +1053,9 @@ $("accountForm").addEventListener("submit",event=>{
   }
 
   if(editingId){
-    save(ACCOUNT_KEY,list.map(a=>a.id===editingId?{...a,name,initialAmount,year}:a));
+    save(ACCOUNT_KEY,list.map(a=>
+      a.id===editingId?{...a,name,initialAmount,year}:a
+    ));
   }else{
     list.push({id:makeId(),name,initialAmount,year});
     save(ACCOUNT_KEY,list);
@@ -882,21 +1072,28 @@ $("scheduleForm").addEventListener("submit",event=>{
   const accountId=$("scheduleAccount").value;
   const buddhistYear=Number($("scheduleYearInput").value);
   const year=getScheduleYear();
-  const installments=[...document.querySelectorAll(".installment-amount")].map(input=>Number(input.value));
+  const installments=[...document.querySelectorAll(".installment-amount")]
+    .map(input=>Number(input.value));
 
   if(!Number.isInteger(buddhistYear)||!year){
     toast("กรุณากรอกปี พ.ศ. ระหว่าง 2400–3000");
     return;
   }
-  if(!accountId||!installments.length||installments.some(n=>!Number.isFinite(n)||n<=0)){
+  if(!accountId||!installments.length||
+     installments.some(n=>!Number.isFinite(n)||n<=0)){
     toast("กรุณากรอกยอดเงินของทุกงวดให้ถูกต้อง");
     return;
   }
 
   const total=installments.reduce((sum,n)=>sum+n,0);
   const list=schedules();
-  const index=list.findIndex(item=>item.accountId===accountId&&scheduleYear(item)===year);
-  const entry={id:index>=0?list[index].id:makeId(),accountId,year,amount:total,installments};
+  const index=list.findIndex(item=>
+    item.accountId===accountId&&scheduleYear(item)===year
+  );
+  const entry={
+    id:index>=0?list[index].id:makeId(),
+    accountId,year,amount:total,installments
+  };
 
   if(index>=0)list[index]=entry;
   else list.push(entry);
@@ -910,6 +1107,7 @@ $("scheduleForm").addEventListener("submit",event=>{
 
 $("paymentForm").addEventListener("submit",event=>{
   event.preventDefault();
+
   const accountId=$("paymentAccount").value;
   const amount=Number($("paymentAmount").value);
   const date=$("paymentDate").value;
@@ -938,6 +1136,7 @@ $("paymentForm").addEventListener("submit",event=>{
 
 $("addAccountButton").addEventListener("click",()=>openAccountForm());
 $("addScheduleButton").addEventListener("click",()=>openScheduleForm());
+
 $("addPaymentButton").addEventListener("click",()=>{
   if(!accounts().length){
     toast("เพิ่มบัญชีหนี้ก่อน แล้วจึงบันทึกรายการจ่าย");
@@ -952,10 +1151,13 @@ $("addPaymentButton").addEventListener("click",()=>{
 
 $("scheduleAccount").addEventListener("change",updateScheduleForm);
 $("scheduleYearInput").addEventListener("change",updateScheduleForm);
+
 $("scheduleInstallmentCount").addEventListener("change",()=>{
-  const current=[...document.querySelectorAll(".installment-amount")].map(input=>input.value);
+  const current=[...document.querySelectorAll(".installment-amount")]
+    .map(input=>input.value);
   renderInstallmentFields(current);
 });
+
 $("installmentFields").addEventListener("input",updateScheduleTotal);
 $("cancelAccountButton").addEventListener("click",()=>closeModal("account"));
 
@@ -969,7 +1171,9 @@ document.querySelectorAll(".overlay").forEach(overlay=>{
 });
 document.addEventListener("keydown",event=>{
   if(event.key==="Escape"){
-    document.querySelectorAll(".overlay.open").forEach(overlay=>closeModal(overlay.id.replace("Overlay","")));
+    document.querySelectorAll(".overlay.open").forEach(overlay=>
+      closeModal(overlay.id.replace("Overlay",""))
+    );
   }
 });
 
