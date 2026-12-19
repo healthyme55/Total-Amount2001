@@ -272,13 +272,8 @@ body.dark .pill { color:#d1c8ff; background:#38314f; }
       <table>
         <thead>
           <tr>
-            <th>ปี</th>
-            <th>บัญชี</th>
-            <th class="amount">ยอดรายปีที่กำหนด</th>
-            <th class="amount">จ่ายแล้วในปีนี้</th>
-            <th class="amount">คงเหลือ</th>
-            <th>สถานะ</th>
-            <th></th>
+            <th>ปี</th><th>บัญชี</th><th class="amount">ยอดรายปีที่กำหนด</th>
+            <th class="amount">จ่ายแล้วในปีนี้</th><th class="amount">คงเหลือ</th><th>สถานะ</th><th></th>
           </tr>
         </thead>
         <tbody id="scheduleRows"></tbody>
@@ -313,10 +308,7 @@ body.dark .pill { color:#d1c8ff; background:#38314f; }
       <div class="table-wrap">
         <table>
           <thead>
-            <tr>
-              <th>วันที่</th><th>บัญชี</th><th>หมายเหตุ</th>
-              <th class="amount">จำนวนเงิน</th><th></th>
-            </tr>
+            <tr><th>วันที่</th><th>บัญชี</th><th>หมายเหตุ</th><th class="amount">จำนวนเงิน</th><th></th></tr>
           </thead>
           <tbody id="paymentRows"></tbody>
         </table>
@@ -342,11 +334,11 @@ body.dark .pill { color:#d1c8ff; background:#38314f; }
       <input id="accountInitial" type="number" min="0" step="0.01">
     </div>
 
-    <!-- ซ่อนช่องวันที่ แต่เก็บค่าไว้สำหรับคำนวณดอกเบี้ย -->
+    <!-- ซ่อนวันที่ไว้เพื่อใช้คำนวณดอกเบี้ย โดยไม่แสดงในฟอร์ม -->
     <input id="accountStart" type="hidden">
 
     <p class="field-help">
-      เริ่มคำนวณดอกเบี้ยจากวันที่เพิ่มบัญชี ปีแรก 1.50% ต่อปี
+      บัญชีใหม่เริ่มคิดดอกเบี้ยจากวันที่เพิ่มบัญชี ปีแรก 1.50% ต่อปี
       เพิ่มปีละ 1 จุดเปอร์เซ็นต์ คำนวณรายวันแบบไม่ทบต้น
     </p>
     <div class="modal-actions">
@@ -507,15 +499,19 @@ function anniversary(start,years) {
 
 function yearsPassed(start,at) {
   if (at<start) return 0;
+
   let years = new Date(at).getUTCFullYear()-new Date(start).getUTCFullYear();
+
   while (years>0 && anniversary(start,years)>at) years--;
   while (anniversary(start,years+1)<=at) years++;
+
   return years;
 }
 
 function rateAt(startDate,asOf=today()) {
   const start = dateMs(startDate);
   const at = dateMs(asOf);
+
   if (!Number.isFinite(start)||!Number.isFinite(at)||at<start) return 1.5;
   return 1.5+yearsPassed(start,at);
 }
@@ -536,6 +532,11 @@ function calculateInterest(principal,from,to,start) {
   return total;
 }
 
+/*
+  วิธีคำนวณ:
+  - รายการจ่ายก่อนวันเริ่มคิดดอกเบี้ยหักเงินต้นโดยตรง
+  - หลังวันเริ่มคิดดอกเบี้ย จะตัดดอกเบี้ยค้างก่อน แล้วค่อยลดเงินต้น
+*/
 function calculateDebt(account,records) {
   const initial = Number(account.initialAmount);
   const start = dateMs(account.debtStartDate||today());
@@ -545,37 +546,60 @@ function calculateDebt(account,records) {
     return {principal:0,accrued:0,total:0};
   }
 
-  if (!Number.isFinite(start)||!Number.isFinite(end)||end<start) {
+  if (!Number.isFinite(end)) {
     return {principal:initial,accrued:0,total:initial};
   }
 
+  const sorted = records
+    .map(payment=>({...payment,time:dateMs(payment.date)}))
+    .filter(payment=>Number.isFinite(payment.time)&&payment.time<=end)
+    .sort((a,b)=>a.time-b.time);
+
   let principal = initial;
   let accrued = 0;
+
+  // ถ้าวันเริ่มคิดดอกเบี้ยอยู่ในอนาคต หรือไม่มีวันที่ที่ถูกต้อง
+  // ให้นำรายการจ่ายที่มีมาหักเงินต้นโดยตรง
+  if (!Number.isFinite(start)||start>end) {
+    for (const payment of sorted) {
+      const amount = Math.max(0,Number(payment.amount)||0);
+      principal = Math.max(0,principal-amount);
+    }
+    return {principal,accrued:0,total:principal};
+  }
+
   let cursor = start;
 
-  const sorted = records
-    .filter(payment=>{
-      const time = dateMs(payment.date);
-      return Number.isFinite(time)&&time>=start&&time<=end;
-    })
-    .sort((a,b)=>(a.date||"").localeCompare(b.date||""));
-
   for (const payment of sorted) {
-    const paymentTime = dateMs(payment.date);
-    accrued += calculateInterest(principal,cursor,paymentTime,start);
-    cursor = paymentTime;
-
     const amount = Math.max(0,Number(payment.amount)||0);
+
+    // รายการจ่ายก่อนเริ่มคิดดอกเบี้ยลดเงินต้นโดยตรง
+    if (payment.time<start) {
+      principal = Math.max(0,principal-amount);
+      continue;
+    }
+
+    // คิดดอกเบี้ยตั้งแต่จุดคำนวณล่าสุดจนถึงวันที่จ่าย
+    accrued += calculateInterest(principal,cursor,payment.time,start);
+    cursor = payment.time;
+
+    // ตัดดอกเบี้ยค้างก่อน ส่วนที่เหลือจึงหักเงินต้น
     const interestPaid = Math.min(amount,accrued);
     accrued -= interestPaid;
     principal = Math.max(0,principal-(amount-interestPaid));
   }
 
+  // คิดดอกเบี้ยต่อจนถึงวันนี้
   accrued += calculateInterest(principal,cursor,end,start);
-  return {principal,accrued,total:Math.max(0,principal+accrued)};
+
+  return {
+    principal,
+    accrued,
+    total:Math.max(0,principal+accrued)
+  };
 }
 
-/* เชื่อมข้อมูลเดิมกับบัญชี และรวมงวดรายเดือนเดิมเป็นยอดรายปี */
+/* เชื่อมข้อมูลเดิมกับบัญชี และรวมยอดกำหนดรายเดือนเดิมเป็นรายปี */
 function migrateOldData() {
   let accountList = accounts();
   const paymentList = payments();
@@ -588,16 +612,16 @@ function migrateOldData() {
       accountsChanged = true;
     }
     if (!account.name) {
-      account.name = account.accountName || "บัญชีเดิม";
+      account.name = account.accountName||"บัญชีเดิม";
       accountsChanged = true;
     }
     return account;
   });
 
   paymentList.forEach(payment=>{
-    if (payment.accountId && accountList.some(a=>a.id===payment.accountId)) return;
+    if (payment.accountId&&accountList.some(a=>a.id===payment.accountId)) return;
 
-    const oldName = payment.name || payment.accountName || payment.account || "บัญชีเดิม";
+    const oldName = payment.name||payment.accountName||payment.account||"บัญชีเดิม";
     let account = accountList.find(a=>a.name===oldName);
 
     if (!account) {
@@ -622,8 +646,8 @@ function migrateOldData() {
   const grouped = new Map();
 
   oldSchedules.forEach(item=>{
-    const year = String(item.year || item.month?.slice(0,4) || "");
-    if (!item.accountId || !year) return;
+    const year = String(item.year||item.month?.slice(0,4)||"");
+    if (!item.accountId||!year) return;
 
     const key = `${item.accountId}__${year}`;
     if (!grouped.has(key)) {
@@ -658,6 +682,7 @@ function render() {
   $("totalPaid").textContent = money(
     paymentList.reduce((sum,item)=>sum+(Number(item.amount)||0),0)
   );
+
   $("heroNote").textContent = paymentList.length
     ? `มีรายการจ่ายที่บันทึกไว้ ${paymentList.length} รายการ`
     : "เริ่มบันทึกรายการแรกของคุณได้เลย";
@@ -736,11 +761,12 @@ function openAccountForm(account=null) {
   $("accountName").value = account?.name||"";
   $("accountInitial").value = account?.initialAmount??"";
 
-  // เก็บวันที่เดิมเมื่อแก้ไข; บัญชีใหม่ใช้วันที่เพิ่มเป็นวันเริ่มต้น
+  // ซ่อนช่องวันที่ แต่เก็บวันที่เดิมไว้เมื่อแก้ไขบัญชี
+  // บัญชีใหม่ใช้วันที่เพิ่มบัญชีเป็นวันเริ่มคิดดอกเบี้ย
   $("accountStart").value = account?.debtStartDate||today();
 
-  $("accountModalTitle").textContent = account ? "แก้ไขบัญชีหนี้" : "เพิ่มบัญชีหนี้";
-  $("saveAccountButton").textContent = account ? "บันทึกการแก้ไข" : "เพิ่มบัญชี";
+  $("accountModalTitle").textContent = account?"แก้ไขบัญชีหนี้":"เพิ่มบัญชีหนี้";
+  $("saveAccountButton").textContent = account?"บันทึกการแก้ไข":"เพิ่มบัญชี";
   openModal("account");
 }
 
@@ -758,6 +784,7 @@ function fillAccountSelect(select,accountList) {
   }
 
   select.disabled = false;
+
   accountList.forEach(account=>{
     const option = document.createElement("option");
     option.value = account.id;
@@ -795,6 +822,10 @@ function renderSelects(accountList) {
   }
 }
 
+function scheduleYear(item) {
+  return String(item.year||item.month?.slice(0,4)||"");
+}
+
 function updateScheduleTitle() {
   const account = accounts().find(item=>item.id===$("scheduleAccount").value);
   $("scheduleModalTitle").textContent = account
@@ -820,6 +851,7 @@ function openScheduleForm(accountId=null) {
   $("scheduleAmount").value = "";
   $("scheduleYearText").textContent =
     `ยอดเป้าหมายสำหรับปี ${yearText(activeScheduleYear)}`;
+
   openModal("schedule");
 }
 
@@ -873,6 +905,7 @@ function renderAccounts(accountList,paymentList) {
         toast("บัญชีนี้มีรายการจ่าย จึงยังลบไม่ได้");
         return;
       }
+
       if (!confirm(`ลบบัญชี “${account.name}” ใช่ไหม?`)) return;
 
       save(ACCOUNT_KEY,accounts().filter(item=>item.id!==account.id));
@@ -934,20 +967,17 @@ function renderAccounts(accountList,paymentList) {
   });
 }
 
-function scheduleYear(item) {
-  return String(item.year||item.month?.slice(0,4)||"");
-}
-
 function renderSchedule(accountList,paymentList) {
   const body = $("scheduleRows");
   body.replaceChildren();
 
   const list = schedules().sort((a,b)=>scheduleYear(a).localeCompare(scheduleYear(b)));
-  $("scheduleEmpty").style.display = list.length ? "none" : "block";
+  $("scheduleEmpty").style.display = list.length?"none":"block";
 
   list.forEach(item=>{
     const year = scheduleYear(item);
     const target = Math.max(0,Number(item.amount)||0);
+
     const paid = paymentList
       .filter(payment=>
         payment.accountId===item.accountId &&
@@ -955,7 +985,7 @@ function renderSchedule(accountList,paymentList) {
       )
       .reduce((sum,payment)=>sum+Math.max(0,Number(payment.amount)||0),0);
 
-    const complete = target>0 && paid>=target;
+    const complete = target>0&&paid>=target;
     const row = document.createElement("tr");
     if (complete) row.classList.add("schedule-complete");
 
@@ -1000,7 +1030,7 @@ function renderPayments(accountList,paymentList) {
     .sort((a,b)=>(b.date||"").localeCompare(a.date||""));
 
   $("resultCount").textContent = `${visible.length} รายการ`;
-  $("paymentEmpty").style.display = visible.length ? "none" : "block";
+  $("paymentEmpty").style.display = visible.length?"none":"block";
 
   const body = $("paymentRows");
   body.replaceChildren();
@@ -1040,7 +1070,7 @@ function saveAccount() {
   const name = $("accountName").value.trim();
   const rawAmount = $("accountInitial").value.trim();
   const initialAmount = Number(rawAmount);
-  const debtStartDate = $("accountStart").value || today();
+  const debtStartDate = $("accountStart").value||today();
 
   if (!name||rawAmount===""||!Number.isFinite(initialAmount)||initialAmount<0) {
     toast("กรุณากรอกชื่อบัญชีและเงินต้นให้ครบ");
@@ -1096,7 +1126,9 @@ document.querySelectorAll("[data-close]").forEach(button=>{
 
 document.querySelectorAll(".overlay").forEach(overlay=>{
   overlay.addEventListener("click",event=>{
-    if (event.target===overlay) closeModal(overlay.id.replace("Overlay",""));
+    if (event.target===overlay) {
+      closeModal(overlay.id.replace("Overlay",""));
+    }
   });
 });
 
