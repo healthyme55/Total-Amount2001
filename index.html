@@ -241,7 +241,7 @@ body.dark .pill{color:#d1c8ff;background:#38314f}
     <div class="section-head">
       <div>
         <h2 class="section-title">ตารางการชำระเงินรายปี</h2>
-        <p class="section-subtitle">กำหนดยอดรวมที่ต้องจ่ายในแต่ละปี</p>
+        <p class="section-subtitle">เลือกปี พ.ศ. และกำหนดยอดรวมที่ต้องจ่ายในแต่ละปี</p>
       </div>
       <button class="primary" id="addScheduleButton" type="button">＋ เพิ่มยอดรายปี</button>
     </div>
@@ -249,10 +249,13 @@ body.dark .pill{color:#d1c8ff;background:#38314f}
       <table>
         <thead>
           <tr>
-            <th>ปี</th><th>บัญชี</th>
+            <th>ปี</th>
+            <th>บัญชี</th>
             <th class="amount">ยอดรายปีที่กำหนด</th>
             <th class="amount">จ่ายแล้วในปีนี้</th>
-            <th class="amount">คงเหลือ</th><th>สถานะ</th><th></th>
+            <th class="amount">คงเหลือ</th>
+            <th>สถานะ</th>
+            <th></th>
           </tr>
         </thead>
         <tbody id="scheduleRows"></tbody>
@@ -287,7 +290,10 @@ body.dark .pill{color:#d1c8ff;background:#38314f}
       <div class="table-wrap">
         <table>
           <thead>
-            <tr><th>วันที่</th><th>บัญชี</th><th>หมายเหตุ</th><th class="amount">จำนวนเงิน</th><th></th></tr>
+            <tr>
+              <th>วันที่</th><th>บัญชี</th><th>หมายเหตุ</th>
+              <th class="amount">จำนวนเงิน</th><th></th>
+            </tr>
           </thead>
           <tbody id="paymentRows"></tbody>
         </table>
@@ -326,11 +332,15 @@ body.dark .pill{color:#d1c8ff;background:#38314f}
       <button class="close-modal" type="button" data-close="schedule" aria-label="ปิด">×</button>
     </div>
     <div class="field">
+      <label for="scheduleYearInput">ปีที่ต้องชำระ (พ.ศ.)</label>
+      <input id="scheduleYearInput" type="number" min="2400" max="3000" step="1" required>
+    </div>
+    <div class="field">
       <label for="scheduleAccount">เลือกบัญชี</label>
       <select id="scheduleAccount" required></select>
     </div>
     <div class="field">
-      <label for="scheduleAmount">ยอดที่ต้องจ่ายต่อปี (บาท)</label>
+      <label for="scheduleAmount">ยอดที่ต้องจ่ายในปีนี้ (บาท)</label>
       <input id="scheduleAmount" type="number" min="0.01" step="0.01" required>
       <p class="field-help" id="scheduleYearText"></p>
     </div>
@@ -425,7 +435,9 @@ function dateText(value) {
   const [year,month,day] = value.split("-").map(Number);
   if (!year||!month||!day) return value;
   return new Intl.DateTimeFormat("th-TH",{
-    day:"numeric",month:"short",year:"numeric"
+    day:"numeric",
+    month:"short",
+    year:"numeric"
   }).format(new Date(year,month-1,day));
 }
 
@@ -456,7 +468,7 @@ function closeModal(name) {
 
   if (name==="payment") $("paymentForm").reset();
 
-  // ไม่รีเซ็ตบัญชีที่เลือกไว้ ให้จำค่าที่เลือกครั้งล่าสุด
+  // ไม่ล้างบัญชีที่เลือกไว้ เพื่อให้จำตัวเลือกล่าสุดได้
   if (name==="schedule") $("scheduleAmount").value = "";
 }
 
@@ -535,6 +547,7 @@ function migrateOldData() {
   if (accountsChanged) save(ACCOUNT_KEY,accountList);
   if (paymentsChanged) save(PAYMENT_KEY,paymentList);
 
+  // แปลงยอดกำหนดรายเดือนจากข้อมูลรุ่นเก่าให้รวมเป็นยอดรายปี
   const oldSchedules = schedules();
   const grouped = new Map();
 
@@ -543,6 +556,7 @@ function migrateOldData() {
     if (!item.accountId||!year) return;
 
     const key = `${item.accountId}__${year}`;
+
     if (!grouped.has(key)) {
       grouped.set(key,{
         id:item.id||makeId(),
@@ -747,7 +761,7 @@ function renderAccounts(accountList) {
 
 function renderAccountSelects(accountList) {
   const paymentSelect = $("paymentAccount");
-  const oldPaymentId = paymentSelect.value;
+  const previousPaymentId = paymentSelect.value;
   paymentSelect.replaceChildren();
 
   if (!accountList.length) {
@@ -766,13 +780,13 @@ function renderAccountSelects(accountList) {
       paymentSelect.appendChild(option);
     });
 
-    if (accountList.some(account=>account.id===oldPaymentId)) {
-      paymentSelect.value = oldPaymentId;
+    if (accountList.some(account=>account.id===previousPaymentId)) {
+      paymentSelect.value = previousPaymentId;
     }
   }
 
   const scheduleSelect = $("scheduleAccount");
-  const oldScheduleId = scheduleSelect.value;
+  const previousScheduleId = scheduleSelect.value;
   scheduleSelect.replaceChildren();
 
   accountList.forEach(account=>{
@@ -782,11 +796,11 @@ function renderAccountSelects(accountList) {
     scheduleSelect.appendChild(option);
   });
 
-  // ยึดบัญชีที่จำไว้ก่อน แล้วค่อยใช้บัญชีเดิมในช่องหรือบัญชีแรก
+  // เลือกบัญชีที่บันทึกไว้ก่อน เพื่อให้ตัวเลือกคงอยู่ข้ามการเปิดหน้าเว็บ
   const rememberedId = localStorage.getItem(SCHEDULE_ACCOUNT_KEY);
   const selectedId =
     accountList.find(account=>account.id===rememberedId)?.id ||
-    accountList.find(account=>account.id===oldScheduleId)?.id ||
+    accountList.find(account=>account.id===previousScheduleId)?.id ||
     accountList[0]?.id ||
     "";
 
@@ -798,7 +812,7 @@ function renderAccountSelects(accountList) {
   }
 
   const filter = $("accountFilter");
-  const oldFilterId = filter.value;
+  const previousFilterId = filter.value;
   filter.replaceChildren();
 
   const allOption = document.createElement("option");
@@ -813,8 +827,8 @@ function renderAccountSelects(accountList) {
     filter.appendChild(option);
   });
 
-  if (accountList.some(account=>account.id===oldFilterId)) {
-    filter.value = oldFilterId;
+  if (accountList.some(account=>account.id===previousFilterId)) {
+    filter.value = previousFilterId;
   }
 }
 
@@ -830,19 +844,27 @@ function openAccountForm(account=null) {
 
 function updateScheduleTitle() {
   const select = $("scheduleAccount");
-  const selectedId = select.value;
-  const selectedName = select.options[select.selectedIndex]?.text||"";
+  const accountId = select.value;
+  const accountName = select.options[select.selectedIndex]?.text||"";
 
-  if (selectedId) {
-    localStorage.setItem(SCHEDULE_ACCOUNT_KEY,selectedId);
+  if (accountId) {
+    localStorage.setItem(SCHEDULE_ACCOUNT_KEY,accountId);
   }
 
-  $("scheduleModalTitle").textContent = selectedName
-    ? `กำหนดยอดรายปี: ${selectedName}`
+  const buddhistYear = Number($("scheduleYearInput").value);
+  const validYear = Number.isInteger(buddhistYear) && buddhistYear>=2400;
+  activeScheduleYear = validYear ? String(buddhistYear-543) : null;
+
+  $("scheduleModalTitle").textContent = accountName
+    ? `กำหนดยอดรายปี: ${accountName}`
     : "กำหนดยอดรายปี";
 
+  $("scheduleYearText").textContent = validYear
+    ? `ยอดเป้าหมายสำหรับปี พ.ศ. ${buddhistYear}`
+    : "กรุณากรอกปี พ.ศ. ให้ถูกต้อง";
+
   const existing = schedules().find(item=>
-    item.accountId===selectedId &&
+    item.accountId===accountId &&
     scheduleYear(item)===activeScheduleYear
   );
 
@@ -858,21 +880,19 @@ function openScheduleForm(accountId=null) {
     return;
   }
 
-  activeScheduleYear = String(new Date().getFullYear());
   $("scheduleAmount").value = "";
+  $("scheduleYearInput").value = String(new Date().getFullYear()+543);
+
   renderAccountSelects(accountList);
 
-  const requestedAccount = accountList.find(account=>account.id===accountId);
-  const rememberedAccount = accountList.find(
+  const requested = accountList.find(account=>account.id===accountId);
+  const remembered = accountList.find(
     account=>account.id===localStorage.getItem(SCHEDULE_ACCOUNT_KEY)
   );
-  const selectedAccount = requestedAccount||rememberedAccount||accountList[0];
+  const selected = requested||remembered||accountList[0];
 
-  $("scheduleAccount").value = selectedAccount.id;
-  localStorage.setItem(SCHEDULE_ACCOUNT_KEY,selectedAccount.id);
-
-  $("scheduleYearText").textContent =
-    `ยอดเป้าหมายสำหรับปี ${yearText(activeScheduleYear)}`;
+  $("scheduleAccount").value = selected.id;
+  localStorage.setItem(SCHEDULE_ACCOUNT_KEY,selected.id);
 
   updateScheduleTitle();
   openModal("schedule");
@@ -903,6 +923,7 @@ function renderSchedule(accountList,paymentList) {
 
     const complete = target>0&&paid>=target;
     const row = document.createElement("tr");
+
     if (complete) row.classList.add("schedule-complete");
 
     addCell(row,yearText(year));
@@ -1026,26 +1047,33 @@ $("scheduleForm").addEventListener("submit",event=>{
   event.preventDefault();
 
   const accountId = $("scheduleAccount").value;
+  const buddhistYear = Number($("scheduleYearInput").value);
   const amount = Number($("scheduleAmount").value);
 
-  if (!accountId||!activeScheduleYear||!Number.isFinite(amount)||amount<=0) {
+  if (!Number.isInteger(buddhistYear)||buddhistYear<2400) {
+    toast("กรุณากรอกปี พ.ศ. ให้ถูกต้อง");
+    return;
+  }
+
+  activeScheduleYear = String(buddhistYear-543);
+
+  if (!accountId||!Number.isFinite(amount)||amount<=0) {
     toast("เลือกบัญชีและกรอกยอดรายปีให้ถูกต้อง");
     return;
   }
 
-  // บันทึกบัญชีที่เลือกทันที เพื่อให้คงค่าไว้เมื่อเปิดครั้งต่อไป
   localStorage.setItem(SCHEDULE_ACCOUNT_KEY,accountId);
 
   const list = schedules();
-  const index = list.findIndex(item=>
+  const existingIndex = list.findIndex(item=>
     item.accountId===accountId &&
     scheduleYear(item)===activeScheduleYear
   );
 
-  if (index>=0) {
-    list[index].year = activeScheduleYear;
-    list[index].amount = amount;
-    delete list[index].month;
+  if (existingIndex>=0) {
+    list[existingIndex].year = activeScheduleYear;
+    list[existingIndex].amount = amount;
+    delete list[existingIndex].month;
   } else {
     list.push({
       id:makeId(),
@@ -1058,7 +1086,7 @@ $("scheduleForm").addEventListener("submit",event=>{
   save(SCHEDULE_KEY,list);
   closeModal("schedule");
   render();
-  toast("บันทึกยอดรายปีแล้ว");
+  toast(`บันทึกยอดรายปี พ.ศ. ${buddhistYear} แล้ว`);
 });
 
 $("paymentForm").addEventListener("submit",event=>{
@@ -1075,12 +1103,14 @@ $("paymentForm").addEventListener("submit",event=>{
   }
 
   const account = accounts().find(item=>item.id===accountId);
+
   if (!account) {
     toast("ไม่พบบัญชีที่เลือก");
     return;
   }
 
   const remaining = accountBalance(account);
+
   if (amount>remaining) {
     const proceed = confirm(
       `ยอดที่จ่าย (${money(amount)}) มากกว่ายอดหนี้คงเหลือ (${money(remaining)}) ต้องการบันทึกหรือไม่?`
@@ -1114,6 +1144,7 @@ $("addPaymentButton").addEventListener("click",()=>{
 });
 
 $("scheduleAccount").addEventListener("change",updateScheduleTitle);
+$("scheduleYearInput").addEventListener("input",updateScheduleTitle);
 $("cancelAccountButton").addEventListener("click",()=>closeModal("account"));
 
 document.querySelectorAll("[data-close]").forEach(button=>{
@@ -1187,7 +1218,10 @@ if (localStorage.getItem(THEME_KEY)==="dark") {
 }
 
 $("todayLabel").textContent = new Intl.DateTimeFormat("th-TH",{
-  weekday:"short",day:"numeric",month:"short",year:"numeric"
+  weekday:"short",
+  day:"numeric",
+  month:"short",
+  year:"numeric"
 }).format(new Date());
 
 migrateOldData();
